@@ -54,6 +54,11 @@
     </div>
   </div>
 </footer>
+<div class="mbar" role="navigation" aria-label="Contact">
+  <a href="tel:<?php echo esc_attr( utsr_phone_digits() ); ?>">Call</a>
+  <a href="sms:<?php echo esc_attr( utsr_phone_digits() ); ?>">Text</a>
+  <a href="<?php echo esc_url( home_url( '/#contact' ) ); ?>" class="mbar-cta">Book a tour</a>
+</div>
 <?php wp_footer(); ?>
 </body>
 </html>

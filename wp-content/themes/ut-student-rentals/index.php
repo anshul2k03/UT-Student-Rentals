@@ -31,7 +31,7 @@ foreach ( $all_props as $p ) {
         <a href="#how" class="btn-outline">How It Works</a>
       </div>
       <div class="hstats">
-        <div class="sc"><div class="snum">Now Leasing</div><div class="slbl">2026-2027</div></div>
+        <div class="sc"><div class="snum">Now Leasing</div><div class="slbl">Spring 2027 &amp; 2027-28</div></div>
         <div class="sc"><div class="snum">2-7</div><div class="slbl">Bedrooms</div></div>
         <div class="sc"><div class="snum">100%</div><div class="slbl">Student-Focused</div></div>
       </div>
@@ -134,6 +134,7 @@ foreach ( $all_props as $p ) {
         $btn_html = $is_duplex
             ? '<button class="apply-btn full" onclick="applyFor(\'Full Duplex\',\'' . esc_js( $title ) . '\')">Apply for This Property</button>'
             : '<button class="apply-btn single" onclick="applyFor(\'Single Unit House\',\'' . esc_js( $title ) . '\')">Apply for This Property</button>';
+        $btn_html .= '<a class="apply-btn link" href="' . esc_url( get_permalink( $id ) ) . '">Full listing page: photos, map &amp; share link</a>';
 
         $pi = ( $id % 8 ) + 1;
         $card_bg = $thumb
@@ -181,7 +182,7 @@ foreach ( $all_props as $p ) {
       </div>
     </div>
     <div id="md-<?php echo intval( $id ); ?>" style="display:none"
-      data-badge=""
+      data-badge="<?php echo esc_attr( $badge_text ); ?>"
       data-title="<?php echo esc_attr( $title ); ?>"
       data-addr="<?php echo esc_attr( $addr ); ?>"
       data-rent="<?php echo esc_attr( $rent ); ?>"
@@ -262,7 +263,7 @@ foreach ( $all_props as $p ) {
   </div>
   <div class="steps">
     <div class="step"><div class="step-num">1</div><h3>Browse and Filter</h3><p>Find properties that fit your group size and preferences.</p></div>
-    <div class="step"><div class="step-num">2</div><h3>Schedule a Tour</h3><p>Call or email us. Evenings and weekends work.</p></div>
+    <div class="step"><div class="step-num">2</div><h3>Schedule a Tour</h3><p><a href="tel:<?php echo esc_attr( utsr_phone_digits() ); ?>">Call</a>, <a href="sms:<?php echo esc_attr( utsr_phone_digits() ); ?>">text</a> or <a href="#contact">send the form</a>. Evenings and weekends work.</p></div>
     <div class="step"><div class="step-num">3</div><h3>Apply</h3><p>Simple process. Co-signers welcome.</p></div>
     <div class="step"><div class="step-num">4</div><h3>Sign and Move In</h3><p>Sign your lease, get your keys, and settle in.</p></div>
   </div>
@@ -298,10 +299,10 @@ foreach ( $all_props as $p ) {
 
 <!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
-  <button class="lb-close" onclick="closeLightbox()"><!-- MODAL -->#10005;</button>
-  <button class="lb-prev" onclick="lbMove(-1)"><!-- MODAL -->#8592;</button>
+  <button class="lb-close" onclick="closeLightbox()" aria-label="Close">&#10005;</button>
+  <button class="lb-prev" onclick="lbMove(-1)" aria-label="Previous photo">&#8592;</button>
   <img class="lb-img" id="lb-img" src="" alt="">
-  <button class="lb-next" onclick="lbMove(1)"><!-- MODAL -->#8594;</button>
+  <button class="lb-next" onclick="lbMove(1)" aria-label="Next photo">&#8594;</button>
   <div class="lb-count" id="lb-count"></div>
 </div>
 

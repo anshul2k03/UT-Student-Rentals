@@ -15,11 +15,9 @@ Go to **WP Admin → Properties → Add New**. Fill in:
 - Content/description (shown on single property page)
 - Featured Image (property photo)
 - All fields in the **Property Details** meta box:
-  - Price per room, bedrooms, bathrooms, square footage
-  - Address, distance to campus
-  - Lease terms, parking, laundry, pets
-  - Availability badge text and type (available / limited / default)
-  - Amenities (comma-separated: e.g. "Utilities Included, Pet OK, Parking")
+  - Address, monthly rent, bedrooms, bathrooms, distance from campus, available date
+  - Amenities (one per line)
+  - Availability status (Available / Coming Soon / Rented)
 
 ## Customizing Contact Info
 
@@ -39,26 +37,26 @@ Add links to: #properties, #neighborhoods, #how, #contact — and a button-style
 ```
 ut-student-rentals/
 ├── style.css               ← Theme identification (required by WordPress)
-├── functions.php           ← Theme setup, CPT, meta boxes, AJAX handler
-├── index.php               ← Homepage (all sections)
-├── header.php              ← <head>, nav
-├── footer.php              ← footer, wp_footer()
-├── archive-property.php    ← /properties/ listing page
-├── single-property.php     ← Individual property detail page
-├── css/
-│   └── main.css            ← All styles
-├── js/
-│   └── main.js             ← Modal, search, form AJAX, mobile nav
-└── template-parts/
-    ├── property-card.php   ← Reusable card (used in WP loop)
-    └── property-samples.php← Hardcoded sample cards (shown before any CPT posts)
+├── functions.php           ← Setup, property post type, meta box, helpers (utsr_property_data)
+├── index.php               ← Homepage: hero, listings grid + modal, sections, Forminator form 70
+├── single-property.php     ← /property/<slug>/ page (gallery, details, map, tour/call/text)
+├── header.php / footer.php ← Nav, footer, sticky phone bar
+└── assets/
+    ├── css/main.css        ← All styles
+    ├── js/main.js          ← Filters, modal, carousel, lightbox, mobile nav
+    └── images/             ← Logo, Bancroft Hills photo
 ```
+
+Property meta keys (saved by the Property Details box): `utsr_address`, `utsr_rent`,
+`utsr_bedrooms`, `utsr_bathrooms`, `utsr_distance`, `utsr_available`, `utsr_amenities`
+(one per line), `utsr_status` (available / coming_soon / rented), and for duplexes
+`utsr_{upper,lower}_{beds,baths,rooms}`.
 
 ## Key Features
 
 - **Custom Post Type**: `property` with full meta box support
-- **Custom Taxonomies**: `neighborhood`, `property_type`
+- **Custom Taxonomy**: `property_type` (house / duplex)
 - **WordPress Customizer**: edit contact info without touching code
-- **AJAX Contact Form**: submissions sent to admin email via `wp_mail()`
+- **Application form**: Forminator form 70 (shortcode in index.php)
 - **Responsive**: mobile-friendly with hamburger nav
 - **University of Toledo Branding**: navy blue (#002147) and gold (#FFC72C)

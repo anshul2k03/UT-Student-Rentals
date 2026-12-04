@@ -18,8 +18,8 @@ add_action( 'after_setup_theme', 'utsr_setup' );
 // ── ENQUEUE ───────────────────────────────────────────────
 function utsr_enqueue() {
     wp_enqueue_style( 'google-fonts', 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap', array(), null );
-    wp_enqueue_style( 'utsr-style', get_template_directory_uri() . '/assets/css/main.css', array(), '2.0' );
-    wp_enqueue_script( 'utsr-script', get_template_directory_uri() . '/assets/js/main.js', array(), '2.0', true );
+    wp_enqueue_style( 'utsr-style', get_template_directory_uri() . '/assets/css/main.css', array(), '2.1' );
+    wp_enqueue_script( 'utsr-script', get_template_directory_uri() . '/assets/js/main.js', array(), '2.1', true );
 }
 add_action( 'wp_enqueue_scripts', 'utsr_enqueue' );
 
@@ -186,13 +186,94 @@ function utsr_email()   { return get_theme_mod( 'utsr_email', 'leasing@utstudent
 function utsr_area()    { return get_theme_mod( 'utsr_area',  'Walking distance from the University of Toledo, Toledo, OH' ); }
 
 function utsr_get_properties() {
-    return get_posts( array(
+    $props = get_posts( array(
         'post_type'      => 'property',
         'posts_per_page' => -1,
         'post_status'    => 'publish',
         'orderby'        => 'menu_order',
         'order'          => 'ASC',
     ) );
+
+    // Available first, then Coming Soon, then Rented; keep menu_order within each group.
+    $rank = array( 'available' => 0, 'coming_soon' => 1, 'rented' => 2 );
+    $keyed = array();
+    foreach ( $props as $i => $p ) {
+        $s = get_post_meta( $p->ID, 'utsr_status', true );
+        $keyed[] = array( isset( $rank[ $s ] ) ? $rank[ $s ] : 0, $i, $p );
+    }
+    usort( $keyed, function ( $a, $b ) {
+        return ( $a[0] <=> $b[0] ) ?: ( $a[1] <=> $b[1] );
+    } );
+    return array_map( function ( $k ) { return $k[2]; }, $keyed );
+}
+
+/**
+ * Everything the templates need about one property, read from the meta keys
+ * the admin "Property Details" box actually saves (see utsr_save_meta).
+ * Used by single-property.php; index.php reads the same keys.
+ */
+function utsr_property_data( $id ) {
+    $content = get_post_field( 'post_content', $id );
+    $status  = get_post_meta( $id, 'utsr_status', true );
+    if ( ! $status ) $status = 'available';
+
+    $terms = wp_get_post_terms( $id, 'property_type' );
+    $type  = ( ! empty( $terms ) && ! is_wp_error( $terms ) ) ? $terms[0]->slug : 'house';
+
+    $amenities = get_post_meta( $id, 'utsr_amenities', true );
+    $amenity_list = $amenities ? array_values( array_filter( array_map( 'trim', explode( "\n", $amenities ) ) ) ) : array();
+
+    // Gallery: featured image first, then every image placed in the description.
+    $gallery = array();
+    if ( has_post_thumbnail( $id ) ) {
+        $gallery[] = get_the_post_thumbnail_url( $id, 'large' );
+    }
+    if ( preg_match_all( '/<img[^>]+src=["\']([^"\']+)["\'][^>]*>/i', $content, $m ) ) {
+        foreach ( $m[1] as $src ) {
+            if ( ! in_array( $src, $gallery, true ) ) $gallery[] = $src;
+        }
+    }
+
+    $data = array(
+        'id'        => $id,
+        'title'     => get_the_title( $id ),
+        'link'      => get_permalink( $id ),
+        'address'   => get_post_meta( $id, 'utsr_address',   true ),
+        'rent'      => get_post_meta( $id, 'utsr_rent',      true ),
+        'beds'      => get_post_meta( $id, 'utsr_bedrooms',  true ),
+        'baths'     => get_post_meta( $id, 'utsr_bathrooms', true ),
+        'distance'  => get_post_meta( $id, 'utsr_distance',  true ),
+        'available' => get_post_meta( $id, 'utsr_available', true ),
+        'status'    => $status,
+        'badge'     => utsr_badge( $status ),
+        'type'      => $type,
+        'amenities' => $amenity_list,
+        'gallery'   => $gallery,
+        'units'     => array(),
+    );
+
+    if ( $type === 'duplex' && get_post_meta( $id, 'utsr_upper_beds', true ) ) {
+        foreach ( array( 'upper' => 'Upper Unit', 'lower' => 'Lower Unit' ) as $u => $label ) {
+            $data['units'][ $u ] = array(
+                'label' => $label,
+                'beds'  => get_post_meta( $id, 'utsr_' . $u . '_beds',  true ),
+                'baths' => get_post_meta( $id, 'utsr_' . $u . '_baths', true ),
+                'rooms' => get_post_meta( $id, 'utsr_' . $u . '_rooms', true ),
+            );
+        }
+    }
+    return $data;
+}
+
+/** Badge text shown on cards and the property page, e.g. "Available January 1, 2027". */
+function utsr_badge_text( $status, $available ) {
+    $b = utsr_badge( $status );
+    return ( $available && $status === 'available' ) ? $b['text'] . ' ' . $available : $b['text'];
+}
+
+/** Phone number as digits only, for tel: and sms: links. */
+function utsr_phone_digits() {
+    return preg_replace( '/[^0-9]/', '', utsr_phone() );
 }
 
 function utsr_badge( $status ) {

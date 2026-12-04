@@ -123,8 +123,10 @@ function applyFor(interest, name) {
 }
 
 function closeModal(e) {
-  if (!e || e.target === document.getElementById("modal")) {
-    document.getElementById("modal").classList.remove("open");
+  var m = document.getElementById("modal");
+  if (!m) return;
+  if (!e || e.target === m) {
+    m.classList.remove("open");
     document.body.style.overflow = "";
   }
 }
@@ -189,7 +191,9 @@ function lbMove(dir) {
 function closeLightbox(e) {
   if (!e || e.target === document.getElementById("lightbox") || e.target === document.querySelector(".lb-close")) {
     document.getElementById("lightbox").classList.remove("open");
-    document.body.style.overflow = "hidden"; // keep modal scroll locked
+    // Keep the page locked only if the property modal is still open underneath.
+    var m = document.getElementById("modal");
+    document.body.style.overflow = (m && m.classList.contains("open")) ? "hidden" : "";
   }
 }
 
@@ -206,7 +210,8 @@ renderCarousel = function(wrap) {
 };
 
 document.addEventListener("keydown", function(e) {
-  if (document.getElementById("lightbox").classList.contains("open")) {
+  var lb = document.getElementById("lightbox");
+  if (lb && lb.classList.contains("open")) {
     if (e.key === "ArrowLeft")  lbMove(-1);
     if (e.key === "ArrowRight") lbMove(1);
     if (e.key === "Escape") closeLightbox();
@@ -277,3 +282,8 @@ document.addEventListener("DOMContentLoaded", function() {
     if (Math.abs(diff) > 50) lbMove(diff > 0 ? 1 : -1);
   }, { passive: true });
 })();
+
+// Property page (single-property.php): its photo grid opens the same lightbox.
+if (window.utsrGallery && window.utsrGallery.length) {
+  carouselImgs = window.utsrGallery;
+}
