@@ -1,129 +1,131 @@
 <?php
 /**
  * Single property page: /property/<slug>/
- *
- * Reads the same meta keys as the homepage cards (utsr_rent, utsr_available,
- * utsr_status, ...). The previous version called utsr_meta() and
- * utsr_badge_class(), which no longer exist, so every property URL crashed.
+ * Reads the meta keys the admin "Property Details" box saves, via utsr_property_data().
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 get_header();
 the_post();
 
-$p     = utsr_property_data( get_the_ID() );
-$phone = utsr_phone();
-$tel   = utsr_phone_digits();
+$p         = utsr_property_data( get_the_ID() );
+$tel       = utsr_phone_digits();
+$has_price = utsr_has_price( $p['rent'] );
+$badge     = utsr_badge_text( $p['status'], $p['available'] );
 
-// Description without the photos (they are shown in the gallery above it).
+// Description without the photos (they are shown in the gallery).
 $desc = apply_filters( 'the_content', get_the_content() );
 $desc = preg_replace( '#<figure\b[^>]*>.*?</figure>#is', '', $desc );
 $desc = preg_replace( '#<img\b[^>]*>#i', '', $desc );
 $desc = preg_replace( '#<p>\s*(&nbsp;)?\s*</p>#i', '', $desc );
+
+$total = count( $p['gallery'] );
+$shown = $total >= 5 ? 5 : ( $total >= 3 ? 3 : $total );
 ?>
 
-<main class="sp">
+<main id="main" class="sp">
+  <div class="wrap">
 
-  <div class="sp-top">
-    <a class="sp-back" href="<?php echo esc_url( home_url( '/#properties' ) ); ?>">&larr; All properties</a>
-  </div>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a>
+      <?php echo utsr_icon( 'right', 14 ); ?>
+      <a href="<?php echo esc_url( home_url( '/#properties' ) ); ?>">Homes</a>
+      <?php echo utsr_icon( 'right', 14 ); ?>
+      <span><?php echo esc_html( $p['title'] ); ?></span>
+    </nav>
 
-  <?php if ( ! empty( $p['gallery'] ) ) :
-    // Grid layouts exist for 1, 2, 3 and 5 tiles; pick the largest that fits.
-    $total = count( $p['gallery'] );
-    $shown = $total >= 5 ? 5 : ( $total >= 3 ? 3 : $total );
-  ?>
-  <div class="sp-gallery n<?php echo (int) $shown; ?>">
-    <?php foreach ( array_slice( $p['gallery'], 0, $shown ) as $i => $src ) : ?>
-      <button type="button" class="sp-gi<?php echo $i === 0 ? ' main' : ''; ?>" onclick="openLightbox(<?php echo (int) $i; ?>)" aria-label="View photo <?php echo (int) $i + 1; ?>">
-        <img src="<?php echo esc_url( $src ); ?>" alt="<?php echo esc_attr( $p['title'] . ' photo ' . ( $i + 1 ) ); ?>" <?php echo $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'; ?>>
-        <?php if ( $i === $shown - 1 && $total > $shown ) : ?>
-          <span class="sp-more">+<?php echo (int) ( $total - $shown ); ?> photos</span>
+    <?php if ( $total ) : ?>
+    <div class="gallery n<?php echo (int) $shown; ?>" data-gallery='<?php echo esc_attr( wp_json_encode( array_values( array_map( 'esc_url_raw', $p['gallery'] ) ) ) ); ?>'>
+      <?php foreach ( array_slice( $p['gallery'], 0, $shown ) as $i => $src ) : ?>
+        <button type="button" class="gallery-item" data-index="<?php echo (int) $i; ?>" aria-label="Open photo <?php echo (int) $i + 1; ?> of <?php echo (int) $total; ?>">
+          <img src="<?php echo esc_url( $src ); ?>" alt="<?php echo esc_attr( $p['title'] . ', photo ' . ( $i + 1 ) ); ?>" <?php echo $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'; ?>>
+          <?php if ( $i === $shown - 1 && $total > $shown ) : ?><span class="gallery-more">+<?php echo (int) ( $total - $shown ); ?> <?php echo ( $total - $shown ) === 1 ? 'photo' : 'photos'; ?></span><?php endif; ?>
+        </button>
+      <?php endforeach; ?>
+      <?php if ( $total > 1 ) : ?><span class="gallery-count"><?php echo (int) $total; ?> photos</span><?php endif; ?>
+    </div>
+    <?php endif; ?>
+
+    <div class="sp-grid">
+      <div class="sp-main">
+        <span class="status status-<?php echo esc_attr( $p['status'] ); ?> status-inline"><?php echo esc_html( $badge ); ?></span>
+        <h1 class="sp-title"><?php echo esc_html( $p['title'] ); ?></h1>
+        <?php if ( $p['address'] ) : ?>
+          <p class="sp-addr"><?php echo utsr_icon( 'pin', 18 ); ?> <?php echo esc_html( $p['address'] ); ?></p>
         <?php endif; ?>
-      </button>
-    <?php endforeach; ?>
-  </div>
-  <?php endif; ?>
 
-  <div class="sp-grid">
+        <ul class="sp-facts">
+          <?php if ( $p['beds'] ) : ?><li><?php echo utsr_icon( 'bed', 22 ); ?><b><?php echo esc_html( $p['beds'] ); ?></b><span>Bedrooms</span></li><?php endif; ?>
+          <?php if ( $p['baths'] ) : ?><li><?php echo utsr_icon( 'bath', 22 ); ?><b><?php echo esc_html( $p['baths'] ); ?></b><span>Bathrooms</span></li><?php endif; ?>
+          <?php if ( $p['distance'] ) : ?><li><?php echo utsr_icon( 'walk', 22 ); ?><b><?php echo esc_html( $p['distance'] ); ?></b><span>To campus</span></li><?php endif; ?>
+          <li><?php echo utsr_icon( 'home', 22 ); ?><b><?php echo $p['type'] === 'duplex' ? 'Duplex' : 'House'; ?></b><span>Type</span></li>
+        </ul>
 
-    <div class="sp-main">
-      <div class="pbadge sp-badge <?php echo esc_attr( $p['badge']['class'] ); ?>"><?php echo esc_html( utsr_badge_text( $p['status'], $p['available'] ) ); ?></div>
-      <h1 class="sp-title"><?php echo esc_html( $p['title'] ); ?></h1>
-      <?php if ( $p['address'] ) : ?>
-        <div class="sp-addr"><?php echo esc_html( $p['address'] ); ?><?php if ( $p['distance'] ) echo ' &middot; <b>' . esc_html( $p['distance'] ) . '</b> from campus'; ?></div>
-      <?php endif; ?>
-
-      <?php if ( $p['rent'] ) : ?>
-        <div class="mrb sp-rent"><div class="mrt"><?php echo esc_html( $p['rent'] ); ?></div></div>
-      <?php endif; ?>
-
-      <div class="mis">
-        <div class="mip">Tenants pay all utilities</div>
-        <div class="mip">Lawn mowing by landlord</div>
-        <div class="mip">Parent/guardian co-signer required</div>
-      </div>
-
-      <div class="mfeats sp-feats">
-        <?php if ( $p['beds'] ) : ?><div class="mf"><b>Bedrooms</b><?php echo esc_html( $p['beds'] ); ?></div><?php endif; ?>
-        <?php if ( $p['baths'] ) : ?><div class="mf"><b>Bathrooms</b><?php echo esc_html( $p['baths'] ); ?></div><?php endif; ?>
-        <?php if ( $p['available'] ) : ?><div class="mf"><b>Available</b><?php echo esc_html( $p['available'] ); ?></div><?php endif; ?>
-        <div class="mf"><b>Type</b><?php echo $p['type'] === 'duplex' ? 'Duplex' : 'Single Unit House'; ?></div>
-        <?php foreach ( $p['amenities'] as $a ) : ?>
-          <div class="mf"><b>Feature</b><?php echo esc_html( $a ); ?></div>
-        <?php endforeach; ?>
-      </div>
-
-      <?php if ( ! empty( $p['units'] ) ) : ?>
-        <div class="mu-wrap">
-          <div class="mu-label">Unit Breakdown</div>
-          <div class="mus">
+        <?php if ( ! empty( $p['units'] ) ) : ?>
+          <h2 class="sp-h2">Units</h2>
+          <div class="units">
             <?php foreach ( $p['units'] as $u => $unit ) : ?>
-              <div class="mub <?php echo esc_attr( $u ); ?>">
-                <div class="mul"><?php echo esc_html( $unit['label'] ); ?></div>
-                <p><b><?php echo esc_html( $unit['beds'] ); ?> Bed / <?php echo esc_html( $unit['baths'] ); ?> Bath</b><br><?php echo esc_html( $unit['rooms'] ); ?></p>
+              <div class="unit">
+                <p class="unit-label"><?php echo esc_html( $unit['label'] ); ?></p>
+                <p class="unit-spec"><?php echo esc_html( $unit['beds'] ); ?> bed &middot; <?php echo esc_html( $unit['baths'] ); ?> bath</p>
+                <?php if ( $unit['rooms'] ) : ?><p class="unit-rooms"><?php echo esc_html( $unit['rooms'] ); ?></p><?php endif; ?>
               </div>
             <?php endforeach; ?>
           </div>
-        </div>
-      <?php endif; ?>
+        <?php endif; ?>
 
-      <?php if ( trim( wp_strip_all_tags( $desc ) ) !== '' ) : ?>
-        <h2 class="sp-h2">About this property</h2>
-        <div class="sp-desc"><?php echo wp_kses_post( $desc ); ?></div>
-      <?php endif; ?>
+        <?php if ( trim( wp_strip_all_tags( $desc ) ) !== '' ) : ?>
+          <h2 class="sp-h2">About this home</h2>
+          <div class="prose"><?php echo wp_kses_post( $desc ); ?></div>
+        <?php endif; ?>
 
-      <?php if ( $p['address'] ) : ?>
-        <h2 class="sp-h2">Location</h2>
-        <div class="sp-map">
-          <iframe title="Map of <?php echo esc_attr( $p['address'] ); ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-            src="https://www.google.com/maps?q=<?php echo rawurlencode( $p['address'] ); ?>&amp;output=embed"></iframe>
-        </div>
-      <?php endif; ?>
-    </div>
+        <h2 class="sp-h2">What's included</h2>
+        <ul class="ticks ticks-2">
+          <?php foreach ( $p['amenities'] as $a ) : ?>
+            <li><?php echo utsr_icon( 'check', 18 ); ?> <?php echo esc_html( $a ); ?></li>
+          <?php endforeach; ?>
+          <li><?php echo utsr_icon( 'check', 18 ); ?> Lawn mowing by landlord</li>
+        </ul>
+        <p class="sp-note">Tenants pay all utilities. A parent or guardian co-signer is required for each tenant.</p>
 
-    <aside class="sp-side">
-      <div class="sp-card">
-        <div class="sp-card-rent"><?php echo esc_html( $p['rent'] ?: 'Contact for pricing' ); ?></div>
-        <div class="sp-card-sub"><?php echo esc_html( utsr_badge_text( $p['status'], $p['available'] ) ); ?></div>
-        <a class="btn-primary sp-btn" href="<?php echo esc_url( home_url( '/#contact' ) ); ?>">Book a tour / Apply</a>
-        <a class="sp-btn sp-btn-2" href="tel:<?php echo esc_attr( $tel ); ?>">Call <?php echo esc_html( $phone ); ?></a>
-        <a class="sp-btn sp-btn-2" href="sms:<?php echo esc_attr( $tel ); ?>">Text us</a>
-        <p class="sp-note">Evenings and weekends work. Video tours available if you can't come in person.</p>
+        <?php if ( $p['address'] ) : ?>
+          <h2 class="sp-h2">Location</h2>
+          <div class="map">
+            <iframe title="Map of <?php echo esc_attr( $p['address'] ); ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://www.google.com/maps?q=<?php echo rawurlencode( $p['address'] ); ?>&amp;output=embed"></iframe>
+          </div>
+        <?php endif; ?>
       </div>
-    </aside>
+
+      <aside class="sp-side">
+        <div class="book">
+          <?php if ( $has_price ) : ?>
+            <p class="book-price"><?php echo esc_html( $p['rent'] ); ?></p>
+          <?php else : ?>
+            <p class="book-price book-price-ask">Ask for current pricing</p>
+          <?php endif; ?>
+          <p class="book-avail"><?php echo utsr_icon( 'calendar', 16 ); ?> <?php echo esc_html( $badge ); ?></p>
+          <a class="btn btn-accent btn-block btn-lg" href="<?php echo esc_url( home_url( '/#contact' ) ); ?>">Book a tour</a>
+          <div class="book-row">
+            <a class="btn btn-line" href="tel:<?php echo esc_attr( $tel ); ?>"><?php echo utsr_icon( 'phone', 18 ); ?> Call</a>
+            <a class="btn btn-line" href="sms:<?php echo esc_attr( $tel ); ?>"><?php echo utsr_icon( 'message', 18 ); ?> Text</a>
+          </div>
+          <a class="book-apply" href="<?php echo esc_url( home_url( '/#contact' ) ); ?>">Ready to apply? Start your application <?php echo utsr_icon( 'arrow', 14 ); ?></a>
+          <p class="book-note"><?php echo utsr_icon( 'video', 16 ); ?> Not in Toledo? Ask for a video walkthrough.</p>
+        </div>
+      </aside>
+    </div>
 
   </div>
 </main>
 
-<?php if ( ! empty( $p['gallery'] ) ) : ?>
-<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
-  <button class="lb-close" onclick="closeLightbox()" aria-label="Close">&#10005;</button>
-  <button class="lb-prev" onclick="lbMove(-1)" aria-label="Previous photo">&#8592;</button>
+<?php if ( $total ) : ?>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photos" hidden>
+  <button class="lb-btn lb-close" type="button" aria-label="Close"><?php echo utsr_icon( 'close', 26 ); ?></button>
+  <button class="lb-btn lb-prev" type="button" aria-label="Previous photo"><?php echo utsr_icon( 'left', 28 ); ?></button>
   <img class="lb-img" id="lb-img" src="" alt="">
-  <button class="lb-next" onclick="lbMove(1)" aria-label="Next photo">&#8594;</button>
-  <div class="lb-count" id="lb-count"></div>
+  <button class="lb-btn lb-next" type="button" aria-label="Next photo"><?php echo utsr_icon( 'right', 28 ); ?></button>
+  <p class="lb-count" id="lb-count"></p>
 </div>
-<script>window.utsrGallery = <?php echo wp_json_encode( array_values( array_map( 'esc_url_raw', $p['gallery'] ) ) ); ?>;</script>
 <?php endif; ?>
 
 <?php get_footer(); ?>

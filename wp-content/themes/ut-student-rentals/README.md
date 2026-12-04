@@ -38,12 +38,12 @@ Add links to: #properties, #neighborhoods, #how, #contact — and a button-style
 ut-student-rentals/
 ├── style.css               ← Theme identification (required by WordPress)
 ├── functions.php           ← Setup, property post type, meta box, helpers (utsr_property_data)
-├── index.php               ← Homepage: hero, listings grid + modal, sections, Forminator form 70
+├── index.php               ← Homepage: hero, listings, lease options, neighborhood, how it works, FAQ, form 70
 ├── single-property.php     ← /property/<slug>/ page (gallery, details, map, tour/call/text)
-├── header.php / footer.php ← Nav, footer, sticky phone bar
+├── header.php / footer.php ← Announcement bar, nav + mobile menu, footer, sticky phone bar
 └── assets/
     ├── css/main.css        ← All styles
-    ├── js/main.js          ← Filters, modal, carousel, lightbox, mobile nav
+    ├── js/main.js          ← Mobile menu, listing filters, photo lightbox
     └── images/             ← Logo, Bancroft Hills photo
 ```
 
@@ -60,3 +60,9 @@ Property meta keys (saved by the Property Details box): `utsr_address`, `utsr_re
 - **Application form**: Forminator form 70 (shortcode in index.php)
 - **Responsive**: mobile-friendly with hamburger nav
 - **University of Toledo Branding**: navy blue (#002147) and gold (#FFC72C)
+
+## Hero photo
+
+Appearance → Customize → Hero Section → Hero photo. If empty, the homepage uses the featured
+image of the first available listing. Posts without an address (info/placeholder cards) are
+not shown in the listings grid.

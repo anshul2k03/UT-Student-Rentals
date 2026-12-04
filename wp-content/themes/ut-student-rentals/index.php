@@ -2,328 +2,255 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 get_header();
 
-$hero_image = get_theme_mod( 'utsr_hero_image', 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/University_of_Toledo_-_Glass_Bowl_stadium.jpg/1280px-University_of_Toledo_-_Glass_Bowl_stadium.jpg' );
-$hero_title = get_theme_mod( 'utsr_hero_title', 'Live Close. Study Smarter. Rent Better.' );
-$hero_sub   = get_theme_mod( 'utsr_hero_sub',   'Quality 2-7 bedroom houses and duplexes just blocks from the University of Toledo. Private, affordable, and built for student groups.' );
-$nbh_image  = get_theme_mod( 'utsr_nbh_image',  get_template_directory_uri() . '/assets/images/bancroft-hills.jpeg' );
-$nbh_title  = get_theme_mod( 'utsr_nbh_title',  'Bancroft Hills - Right Next to Campus' );
-$nbh_text1  = get_theme_mod( 'utsr_nbh_text1',  'All of our properties are located in the Bancroft Hills neighborhood, one of Toledo\'s most established residential areas - directly adjacent to the University of Toledo main campus.' );
-$nbh_text2  = get_theme_mod( 'utsr_nbh_text2',  'Tree-lined streets, quiet residential blocks, and everything you need within walking distance.' );
+$listings  = utsr_listings();
+$hero_img  = utsr_hero_photo();
+$headline  = get_theme_mod( 'utsr_hero_headline', utsr_hero_defaults( 'headline' ) );
+$subhead   = get_theme_mod( 'utsr_hero_subhead',  utsr_hero_defaults( 'subhead' ) );
+$nbh_image = get_theme_mod( 'utsr_nbh_image', get_template_directory_uri() . '/assets/images/bancroft-hills.jpeg' );
+$nbh_title = get_theme_mod( 'utsr_nbh_title', 'Bancroft Hills, right next to campus' );
+$nbh_text1 = get_theme_mod( 'utsr_nbh_text1', 'All of our homes are in Bancroft Hills, one of Toledo\'s most established residential neighborhoods, directly next to the University of Toledo main campus.' );
+$nbh_text2 = get_theme_mod( 'utsr_nbh_text2', 'Tree-lined streets, quiet blocks, and everything you need within walking distance.' );
+$tel       = utsr_phone_digits();
 
-$all_props   = utsr_get_properties();
-$avail_count = 0;
-foreach ( $all_props as $p ) {
-    $s = get_post_meta( $p->ID, 'utsr_status', true );
-    if ( $s !== 'rented' ) $avail_count++;
+$sizes = array( 'small' => 0, 'medium' => 0, 'large' => 0 );
+foreach ( $listings as $p ) {
+    $g = utsr_size_group( get_post_meta( $p->ID, 'utsr_bedrooms', true ) );
+    if ( $g ) $sizes[ $g ]++;
 }
 ?>
 
+<main id="main">
+
 <!-- HERO -->
-<section id="hero" <?php if ( $hero_image ) echo 'style="background-image:url(' . esc_url( $hero_image ) . ')"'; ?>>
-  <div class="hov"></div>
-  <div class="hin">
-    <div class="hcon">
-      <div class="hbadge">Off-Campus Student Housing Near UT</div>
-      <h1><?php echo esc_html( $hero_title ); ?></h1>
-      <p><?php echo esc_html( $hero_sub ); ?></p>
-      <div class="hctas">
-        <a href="#properties" class="btn-primary">Browse Available Properties</a>
-        <a href="#how" class="btn-outline">How It Works</a>
-      </div>
-      <div class="hstats">
-        <div class="sc"><div class="snum">Now Leasing</div><div class="slbl">Spring 2027 &amp; 2027-28</div></div>
-        <div class="sc"><div class="snum">2-7</div><div class="slbl">Bedrooms</div></div>
-        <div class="sc"><div class="snum">100%</div><div class="slbl">Student-Focused</div></div>
-      </div>
+<section class="hero">
+  <img class="hero-img" src="<?php echo esc_url( $hero_img ); ?>" alt="" fetchpriority="high">
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <p class="eyebrow eyebrow-light">Bancroft Hills &middot; Next to UT main campus</p>
+    <h1><?php echo esc_html( $headline ); ?></h1>
+    <p class="hero-sub"><?php echo esc_html( $subhead ); ?></p>
+    <div class="hero-ctas">
+      <a href="#properties" class="btn btn-accent btn-lg">See available homes</a>
+      <a href="#contact" class="btn btn-ghost btn-lg">Book a tour</a>
     </div>
+    <ul class="hero-proof">
+      <li><?php echo utsr_icon( 'home', 18 ); ?> 2&ndash;7 bedroom houses</li>
+      <li><?php echo utsr_icon( 'walk', 18 ); ?> Walk to class</li>
+      <li><?php echo utsr_icon( 'key', 18 ); ?> Owner-managed</li>
+    </ul>
   </div>
 </section>
 
-<!-- SEARCH -->
-<div class="ss">
-  <div class="sb">
-    <input type="text" id="si" placeholder="Search by street name or address...">
-    <select id="ft">
-      <option value="">Any Size</option>
-      <option value="small">Small (2-3 Bed)</option>
-      <option value="medium">Medium (4-5 Bed)</option>
-      <option value="large">Large (6-7 Bed)</option>
-    </select>
-    <button onclick="applyFilters()">Search</button>
-  </div>
-</div>
-
 <!-- LISTINGS -->
-<section id="properties">
-  <div class="ph">
-    <div>
-      <div class="sl">All Rentals</div>
-      <div class="st">Available Properties</div>
-      <p class="ssub" style="margin-top:8px">Student rentals just blocks from UT campus.</p>
-    </div>
-    <div class="fp">
-      <div class="pill active" onclick="pill(this,'')">All</div>
-      <div class="pill" onclick="pill(this,'small')">Small (2-3 Bed)</div>
-      <div class="pill" onclick="pill(this,'medium')">Medium (4-5 Bed)</div>
-      <div class="pill" onclick="pill(this,'large')">Large (6-7 Bed)</div>
-    </div>
-  </div>
-  <div class="properties-grid" id="grid">
-    <?php if ( ! empty( $all_props ) ) :
-      foreach ( $all_props as $post ) :
-        setup_postdata( $post );
-        $id        = $post->ID;
-        $title     = get_the_title( $post );
-        $addr      = get_post_meta( $id, 'utsr_address',   true );
-        $rent      = get_post_meta( $id, 'utsr_rent',      true );
-        $beds      = get_post_meta( $id, 'utsr_bedrooms',  true );
-        $baths     = get_post_meta( $id, 'utsr_bathrooms', true );
-        $dist      = get_post_meta( $id, 'utsr_distance',  true );
-        $avail     = get_post_meta( $id, 'utsr_available', true );
-        $status    = get_post_meta( $id, 'utsr_status',    true );
-        $amenities = get_post_meta( $id, 'utsr_amenities', true );
-        $desc      = get_the_content( null, false, $post );
-        if ( ! $status ) $status = 'available';
-
-        $terms     = wp_get_post_terms( $id, 'property_type' );
-        $type      = ( ! empty( $terms ) && ! is_wp_error( $terms ) ) ? $terms[0]->slug : 'house';
-        $type_lbl  = ( $type === 'duplex' ) ? 'Duplex' : 'Single Unit House';
-        $badge     = utsr_badge( $status );
-        $thumb     = get_the_post_thumbnail_url( $id, 'medium' );
-
-        $u_beds    = get_post_meta( $id, 'utsr_upper_beds',  true );
-        $u_baths   = get_post_meta( $id, 'utsr_upper_baths', true );
-        $u_rooms   = get_post_meta( $id, 'utsr_upper_rooms', true );
-        $l_beds    = get_post_meta( $id, 'utsr_lower_beds',  true );
-        $l_baths   = get_post_meta( $id, 'utsr_lower_baths', true );
-        $l_rooms   = get_post_meta( $id, 'utsr_lower_rooms', true );
-        $is_duplex = ( $type === 'duplex' && $u_beds );
-
-        $amenity_list = array();
-        if ( $amenities ) {
-            $amenity_list = array_filter( array_map( 'trim', explode( "\n", $amenities ) ) );
-        }
-
-        $tags_html = '';
-        if ( $beds )  $tags_html .= '<span class="tag">' . esc_html( $beds )  . ' Bed</span>';
-        if ( $baths ) $tags_html .= '<span class="tag">' . esc_html( $baths ) . ' Bath</span>';
-        foreach ( array_slice( $amenity_list, 0, 3 ) as $a ) {
-            $tags_html .= '<span class="tag">' . esc_html( $a ) . '</span>';
-        }
-        $tags_html .= '<span class="tag tag-util">Tenant pays utilities</span>';
-        $tags_html .= '<span class="tag tag-util">Lawn by landlord</span>';
-
-        $feats_html = '';
-        if ( $beds )  $feats_html .= '<div class="mf"><b>Bedrooms</b>'  . esc_html( $beds )  . '</div>';
-        if ( $baths ) $feats_html .= '<div class="mf"><b>Bathrooms</b>' . esc_html( $baths ) . '</div>';
-        foreach ( $amenity_list as $a ) {
-            $feats_html .= '<div class="mf"><b>Feature</b>' . esc_html( $a ) . '</div>';
-        }
-        $feats_html .= '<div class="mf"><b>Utilities</b>Paid by tenant</div>';
-        $feats_html .= '<div class="mf"><b>Lawn Care</b>By landlord</div>';
-        if ( $avail ) $feats_html .= '<div class="mf"><b>Available</b>' . esc_html( $avail ) . '</div>';
-
-        $units_html = '';
-        if ( $is_duplex ) {
-            $units_html  = '<div class="mu-wrap"><div class="mu-label">Unit Breakdown</div><div class="mus">';
-            $units_html .= '<div class="mub upper"><div class="mul">Upper Unit</div><p><b>' . esc_html( $u_beds ) . ' Bed / ' . esc_html( $u_baths ) . ' Bath</b><br>' . esc_html( $u_rooms ) . '</p></div>';
-            $units_html .= '<div class="mub lower"><div class="mul">Lower Unit</div><p><b>' . esc_html( $l_beds ) . ' Bed / ' . esc_html( $l_baths ) . ' Bath</b><br>' . esc_html( $l_rooms ) . '</p></div>';
-            $units_html .= '</div></div>';
-        }
-
-        $btn_html = $is_duplex
-            ? '<button class="apply-btn full" onclick="applyFor(\'Full Duplex\',\'' . esc_js( $title ) . '\')">Apply for This Property</button>'
-            : '<button class="apply-btn single" onclick="applyFor(\'Single Unit House\',\'' . esc_js( $title ) . '\')">Apply for This Property</button>';
-        $btn_html .= '<a class="apply-btn link" href="' . esc_url( get_permalink( $id ) ) . '">Full listing page: photos, map &amp; share link</a>';
-
-        $pi = ( $id % 8 ) + 1;
-        $card_bg = $thumb
-            ? '<img src="' . esc_url( $thumb ) . '" alt="' . esc_attr( $title ) . '" style="width:100%;height:100%;object-fit:cover">'
-            : '<div class="pib pi' . $pi . '">' . ( $type === 'duplex' ? 'D' : 'H' ) . '</div>';
-
-        $badge_text = $badge['text'];
-        if ( $avail && $status === 'available' ) $badge_text .= ' ' . $avail;
-
-        // Build gallery for modal - featured image first, then content images
-        $gallery_html = '';
-        if ( has_post_thumbnail( $id ) ) {
-            $large_thumb = get_the_post_thumbnail_url( $id, 'large' );
-            $gallery_html .= '<img src="' . esc_url( $large_thumb ) . '" style="width:100%;border-radius:10px;margin-bottom:10px;object-fit:cover;max-height:280px;display:block" alt="' . esc_attr( $title ) . '">';
-        }
-        preg_match_all( '/<img[^>]+src=["\']([^"\']+)["\'][^>]*>/i', $desc, $img_matches );
-        if ( ! empty( $img_matches[1] ) ) {
-            foreach ( $img_matches[1] as $img_url ) {
-                $gallery_html .= '<img src="' . esc_url( $img_url ) . '" style="width:100%;border-radius:10px;margin-bottom:10px;object-fit:cover;max-height:280px;display:block" alt="' . esc_attr( $title ) . '">';
-            }
-        }
-
-        $desc_text = wp_strip_all_tags( $desc );
-    ?>
-    <div class="property-card"
-      data-type="<?php echo esc_attr( $type ); ?>"
-      data-beds="<?php echo esc_attr( $beds ); ?>"
-      data-name="<?php echo esc_attr( $title ); ?>"
-      data-addr="<?php echo esc_attr( $addr ); ?>"
-      onclick="openM(<?php echo intval( $id ); ?>)">
-      <div class="property-img">
-        <?php echo $card_bg; ?>
-        <div class="pbadge <?php echo esc_attr( $badge['class'] ); ?>"><?php echo esc_html( $badge_text ); ?></div>
-        <button class="pfav" onclick="fav(event,this)">&#9825;</button>
+<section id="properties" class="section">
+  <div class="wrap">
+    <div class="section-head split">
+      <div>
+        <p class="eyebrow">Available homes</p>
+        <h2>Find a house for your group</h2>
+        <p class="lede">Every home is a whole house or a full duplex unit, not a room in a complex. Tap a home for photos, details and a map.</p>
       </div>
-      <div class="pb">
-        <div class="pat"><?php echo esc_html( $title ); ?></div>
-        <div class="pas"><?php echo esc_html( $addr ); ?></div>
-        <div class="prb"><div class="prt"><?php echo esc_html( $rent ); ?></div></div>
-        <div class="ptags"><?php echo $tags_html; ?></div>
-        <div class="pfoot">
-          <span class="pdist"><?php if ( $dist ) echo '<b>' . esc_html( $dist ) . '</b> from Campus'; ?></span>
-          <span class="btn-sm">View Details</span>
+      <div class="filters" role="group" aria-label="Filter homes">
+        <label class="search">
+          <span class="sr-only">Search by street</span>
+          <?php echo utsr_icon( 'pin', 18 ); ?>
+          <input type="search" id="home-search" placeholder="Search by street" autocomplete="off">
+        </label>
+        <div class="chips" id="size-chips">
+          <button type="button" class="chip-btn is-active" data-size="">All <span><?php echo count( $listings ); ?></span></button>
+          <?php if ( $sizes['small'] ) : ?><button type="button" class="chip-btn" data-size="small">2&ndash;3 bed <span><?php echo (int) $sizes['small']; ?></span></button><?php endif; ?>
+          <?php if ( $sizes['medium'] ) : ?><button type="button" class="chip-btn" data-size="medium">4&ndash;5 bed <span><?php echo (int) $sizes['medium']; ?></span></button><?php endif; ?>
+          <?php if ( $sizes['large'] ) : ?><button type="button" class="chip-btn" data-size="large">6&ndash;7 bed <span><?php echo (int) $sizes['large']; ?></span></button><?php endif; ?>
         </div>
       </div>
     </div>
-    <div id="md-<?php echo intval( $id ); ?>" style="display:none"
-      data-badge="<?php echo esc_attr( $badge_text ); ?>"
-      data-title="<?php echo esc_attr( $title ); ?>"
-      data-addr="<?php echo esc_attr( $addr ); ?>"
-      data-rent="<?php echo esc_attr( $rent ); ?>"
-      data-desc="<?php echo esc_attr( $desc_text ); ?>"
-      data-feats="<?php echo esc_attr( $feats_html ); ?>"
-      data-units="<?php echo esc_attr( $units_html ); ?>"
-      data-btns="<?php echo esc_attr( $btn_html ); ?>"
-      data-thumb="<?php echo esc_attr( $thumb ); ?>"
-      data-gallery="<?php echo esc_attr( $gallery_html ); ?>">
+
+    <?php if ( $listings ) : ?>
+    <div class="cards" id="cards">
+      <?php foreach ( $listings as $post ) :
+        $d    = utsr_property_data( $post->ID );
+        $img  = utsr_card_image( $post->ID );
+        $size = utsr_size_group( $d['beds'] );
+      ?>
+      <a class="card" href="<?php echo esc_url( $d['link'] ); ?>"
+         data-size="<?php echo esc_attr( $size ); ?>"
+         data-search="<?php echo esc_attr( strtolower( $d['title'] . ' ' . $d['address'] ) ); ?>">
+        <div class="card-media">
+          <?php if ( $img ) : ?>
+            <img src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( $d['title'] ); ?>" loading="lazy">
+          <?php else : ?>
+            <div class="card-noimg"><?php echo utsr_icon( 'home', 40 ); ?></div>
+          <?php endif; ?>
+          <span class="status status-<?php echo esc_attr( $d['status'] ); ?>"><?php echo esc_html( utsr_badge_text( $d['status'], $d['available'] ) ); ?></span>
+        </div>
+        <div class="card-body">
+          <p class="card-type"><?php echo $d['type'] === 'duplex' ? 'Duplex' : 'House'; ?></p>
+          <h3 class="card-title"><?php echo esc_html( $d['title'] ); ?></h3>
+          <?php if ( $d['address'] ) : ?><p class="card-addr"><?php echo esc_html( $d['address'] ); ?></p><?php endif; ?>
+          <ul class="facts">
+            <?php if ( $d['beds'] ) : ?><li><?php echo utsr_icon( 'bed', 18 ); ?> <?php echo esc_html( $d['beds'] ); ?> bed</li><?php endif; ?>
+            <?php if ( $d['baths'] ) : ?><li><?php echo utsr_icon( 'bath', 18 ); ?> <?php echo esc_html( $d['baths'] ); ?> bath</li><?php endif; ?>
+            <?php if ( $d['distance'] ) : ?><li><?php echo utsr_icon( 'walk', 18 ); ?> <?php echo esc_html( $d['distance'] ); ?></li><?php endif; ?>
+          </ul>
+          <div class="card-foot">
+            <span class="price<?php echo utsr_has_price( $d['rent'] ) ? '' : ' price-ask'; ?>"><?php echo esc_html( utsr_has_price( $d['rent'] ) ? $d['rent'] : 'Ask for pricing' ); ?></span>
+            <span class="card-link">View home <?php echo utsr_icon( 'arrow', 16 ); ?></span>
+          </div>
+        </div>
+      </a>
+      <?php endforeach; ?>
     </div>
-    <?php endforeach;
-    wp_reset_postdata();
-    else : ?>
-    <div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:#9B9589">
-      <p style="font-size:18px;margin-bottom:10px">No properties listed yet.</p>
-      <p>Go to <strong>WordPress Admin &rarr; Properties &rarr; Add New</strong> to add your first listing.</p>
-    </div>
+    <p class="cards-empty" id="cards-empty" hidden>No homes match that search. <button type="button" class="link-btn" id="clear-filters">Show all homes</button></p>
+    <?php else : ?>
+      <p class="cards-empty">New listings are on the way. <a href="#contact">Tell us what you're looking for</a> and we'll reach out first.</p>
     <?php endif; ?>
-  </div>
-</section>
 
-<!-- NEIGHBORHOOD -->
-<section id="neighborhood">
-  <div class="nbh-grid">
-    <div class="nbh-img">
-      <?php if ( $nbh_image ) : ?>
-      <img src="<?php echo esc_url( $nbh_image ); ?>" alt="<?php echo esc_attr( $nbh_title ); ?>">
-      <?php endif; ?>
-      <div class="nbh-ov"></div>
-    </div>
-    <div class="nbh-con">
-      <div class="sl">The Neighborhood</div>
-      <div class="st"><?php echo esc_html( $nbh_title ); ?></div>
-      <p><?php echo esc_html( $nbh_text1 ); ?></p>
-      <p><?php echo esc_html( $nbh_text2 ); ?></p>
-      <div class="nbh-chips">
-        <span class="nbh-chip">Walk to Class</span>
-        <span class="nbh-chip">Quiet Residential Streets</span>
-        <span class="nbh-chip">Close to Dining</span>
-        <span class="nbh-chip">Safe Neighborhood</span>
+    <div class="callout">
+      <div>
+        <h3>Need a smaller place, a semester lease, or roommates?</h3>
+        <p>Tell us your group size, budget and move-in month. We'll match you with what fits, including homes that open up later.</p>
       </div>
+      <a href="#contact" class="btn btn-dark">Tell us what you need</a>
     </div>
-  </div>
-</section>
-
-<!-- PROPERTY TYPES -->
-<section id="types" style="background:var(--b);padding:64px 5%">
-  <div class="sl" style="color:var(--g)">What We Offer</div>
-  <div class="st" style="color:#fff">Find Your Perfect Fit</div>
-  <div class="tg">
-    <div class="tc"><div class="tico">&#127968;</div><h3>Small</h3><p>Perfect for smaller groups. 2-3 bedroom options available — contact us directly for availability and pricing on these units.</p><div class="td"><span class="chip">2-3 Bedrooms</span><span class="chip">Small Groups</span><span class="chip">Contact for Details</span></div></div>
-    <div class="tc"><div class="tico">&#127968;</div><h3>Medium</h3><p>Our most popular size. Entire house for your group with kitchen, living room, yard, and off-street parking all to yourselves.</p><div class="td"><span class="chip">4-5 Bedrooms</span><span class="chip">Entire Home</span><span class="chip">Off-Street Parking</span></div></div>
-    <div class="tc"><div class="tico">&#127864;</div><h3>Large</h3><p>Maximum space for bigger groups. Our duplexes offer upper and lower units each with their own kitchen, living room, and private entrance.</p><div class="td"><span class="chip">6-7 Bedrooms</span><span class="chip">Best for Big Groups</span><span class="chip">Multiple Living Spaces</span></div></div>
   </div>
 </section>
 
 <!-- WHY US -->
-<section id="why" style="background:var(--gl)">
-  <div class="sl">Why Choose Us</div>
-  <div class="st">Built Around Student Life</div>
-  <p class="ssub">We have rented to UT students for years. We know what matters and we deliver on it.</p>
-  <div class="wg">
-    <div class="wc"><div class="wi">&#128205;</div><h3>Blocks from Campus</h3><p>All properties are just a few blocks from UT main campus. No long commutes.</p></div>
-    <div class="wc"><div class="wi">&#128101;</div><h3>Perfect for Groups</h3><p>Properties for groups of 2-7 students. Bring your crew and split the cost.</p></div>
-    <div class="wc"><div class="wi">&#128295;</div><h3>Fast Maintenance</h3><p>When something needs fixing, we take care of it quickly.</p></div>
-    <div class="wc"><div class="wi">&#127807;</div><h3>Lawn Care Included</h3><p>Grass mowing is taken care of by us.</p></div>
-    <div class="wc"><div class="wi">&#128196;</div><h3>Simple Leases</h3><p>No hidden fees. Straightforward leases. All tenants are required to have a parent or guardian co-sign the lease.</p></div>
-    <div class="wc"><div class="wi">&#128176;</div><h3>Great Value</h3><p>Renting with a group makes our houses incredibly affordable per person.</p></div>
+<section class="section section-tint" id="why">
+  <div class="wrap">
+    <div class="section-head center">
+      <p class="eyebrow">Why students rent with us</p>
+      <h2>A real house, a landlord who picks up</h2>
+    </div>
+    <div class="features">
+      <div class="feature"><span class="feature-ic"><?php echo utsr_icon( 'walk', 24 ); ?></span><h3>Blocks from campus</h3><p>Every home is a short walk from UT main campus. No parking passes, no shuttle.</p></div>
+      <div class="feature"><span class="feature-ic"><?php echo utsr_icon( 'users', 24 ); ?></span><h3>Made for groups</h3><p>2 to 7 bedrooms, so you live with your own friends and split the rent.</p></div>
+      <div class="feature"><span class="feature-ic"><?php echo utsr_icon( 'key', 24 ); ?></span><h3>Owner-managed</h3><p>You deal with the owners directly, not a call center or a corporate complex.</p></div>
+      <div class="feature"><span class="feature-ic"><?php echo utsr_icon( 'wrench', 24 ); ?></span><h3>Fast maintenance</h3><p>When something breaks, tell us and we get it fixed quickly.</p></div>
+      <div class="feature"><span class="feature-ic"><?php echo utsr_icon( 'leaf', 24 ); ?></span><h3>Lawn care included</h3><p>We handle the mowing. You handle your classes.</p></div>
+      <div class="feature"><span class="feature-ic"><?php echo utsr_icon( 'doc', 24 ); ?></span><h3>Straightforward leases</h3><p>Clear terms and no hidden fees. Each tenant has a parent or guardian co-signer.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- LEASE OPTIONS -->
+<section class="section" id="leases">
+  <div class="wrap">
+    <div class="section-head center">
+      <p class="eyebrow">Lease options</p>
+      <h2>Move in when it works for you</h2>
+      <p class="lede">Ask about current rates and dates for any home.</p>
+    </div>
+    <div class="leases">
+      <div class="lease">
+        <span class="lease-tag">Starting January</span>
+        <h3>Spring 2027</h3>
+        <p>Move in for the spring semester. Ideal for transfers, January starts and grad students.</p>
+        <ul class="ticks">
+          <li><?php echo utsr_icon( 'check', 18 ); ?> Homes ready for January move-in</li>
+          <li><?php echo utsr_icon( 'check', 18 ); ?> Ask about staying through 2027&ndash;28</li>
+        </ul>
+        <a href="#contact" class="btn btn-dark btn-block">Ask about Spring</a>
+      </div>
+      <div class="lease lease-featured">
+        <span class="lease-tag">Most popular</span>
+        <h3>2027&ndash;28 school year</h3>
+        <p>A full-year lease for your group. The best choice of houses goes to groups who sign early.</p>
+        <ul class="ticks">
+          <li><?php echo utsr_icon( 'check', 18 ); ?> Pick your house before it's gone</li>
+          <li><?php echo utsr_icon( 'check', 18 ); ?> Current tenants get first chance to renew</li>
+        </ul>
+        <a href="#contact" class="btn btn-accent btn-block">Reserve a tour</a>
+      </div>
+      <div class="lease">
+        <span class="lease-tag">Flexible</span>
+        <h3>Semester &amp; 6-month</h3>
+        <p>Shorter terms on select homes for students who only need one semester.</p>
+        <ul class="ticks">
+          <li><?php echo utsr_icon( 'check', 18 ); ?> Limited availability</li>
+          <li><?php echo utsr_icon( 'check', 18 ); ?> Tell us your exact dates</li>
+        </ul>
+        <a href="#contact" class="btn btn-dark btn-block">Check availability</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEIGHBORHOOD -->
+<section class="nbh" id="neighborhood">
+  <div class="nbh-media">
+    <?php if ( $nbh_image ) : ?><img src="<?php echo esc_url( $nbh_image ); ?>" alt="<?php echo esc_attr( $nbh_title ); ?>" loading="lazy"><?php endif; ?>
+  </div>
+  <div class="nbh-copy">
+    <p class="eyebrow eyebrow-light">The neighborhood</p>
+    <h2><?php echo esc_html( $nbh_title ); ?></h2>
+    <p><?php echo esc_html( $nbh_text1 ); ?></p>
+    <p><?php echo esc_html( $nbh_text2 ); ?></p>
+    <ul class="nbh-list">
+      <li><?php echo utsr_icon( 'walk', 18 ); ?> Walk to class</li>
+      <li><?php echo utsr_icon( 'home', 18 ); ?> Quiet residential streets</li>
+      <li><?php echo utsr_icon( 'pin', 18 ); ?> Close to food and shops</li>
+    </ul>
   </div>
 </section>
 
 <!-- HOW IT WORKS -->
-<section id="how">
-  <div style="text-align:center;max-width:600px;margin:0 auto">
-    <div class="sl">Simple Process</div>
-    <div class="st">Renting Made Easy</div>
-    <p class="ssub" style="margin:0 auto">Transparent and straightforward every step of the way.</p>
-  </div>
-  <div class="steps">
-    <div class="step"><div class="step-num">1</div><h3>Browse and Filter</h3><p>Find properties that fit your group size and preferences.</p></div>
-    <div class="step"><div class="step-num">2</div><h3>Schedule a Tour</h3><p><a href="tel:<?php echo esc_attr( utsr_phone_digits() ); ?>">Call</a>, <a href="sms:<?php echo esc_attr( utsr_phone_digits() ); ?>">text</a> or <a href="#contact">send the form</a>. Evenings and weekends work.</p></div>
-    <div class="step"><div class="step-num">3</div><h3>Apply</h3><p>Simple process. Co-signers welcome.</p></div>
-    <div class="step"><div class="step-num">4</div><h3>Sign and Move In</h3><p>Sign your lease, get your keys, and settle in.</p></div>
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="section-head center">
+      <p class="eyebrow">How it works</p>
+      <h2>From first tour to move-in</h2>
+    </div>
+    <ol class="steps">
+      <li><span class="step-n">1</span><h3>Pick a few homes</h3><p>Browse the listings and filter by group size.</p></li>
+      <li><span class="step-n">2</span><h3>Book a tour</h3><p><a href="tel:<?php echo esc_attr( $tel ); ?>">Call</a>, <a href="sms:<?php echo esc_attr( $tel ); ?>">text</a> or <a href="#contact">use the form</a>. Evenings and weekends work.</p></li>
+      <li><span class="step-n">3</span><h3>Apply as a group</h3><p>One short application per person, plus a parent or guardian co-signer.</p></li>
+      <li><span class="step-n">4</span><h3>Sign and move in</h3><p>Sign the lease, pick up your keys, and settle in.</p></li>
+    </ol>
   </div>
 </section>
 
-<!-- CTA -->
-<section id="cta">
-  <h2>Quality Rentals. Just Blocks from UT.<br>Ready When You Are.</h2>
-  <p>Properties for student groups. Leases go fast.</p>
-  <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
-    <a href="#properties" class="btn-primary" style="background:var(--b);color:#fff">See All Listings</a>
-    <a href="#contact" style="background:transparent;color:var(--b);border:2px solid var(--b);padding:16px 36px;border-radius:8px;font-weight:600;text-decoration:none;font-size:15px;display:inline-block">Get In Touch</a>
+<!-- FAQ -->
+<section class="section section-tint" id="faq">
+  <div class="wrap narrow">
+    <div class="section-head center">
+      <p class="eyebrow">Questions</p>
+      <h2>Good to know before you tour</h2>
+    </div>
+    <div class="faq">
+      <details><summary>What's included in the rent?</summary><p>Tenants pay all utilities. We take care of lawn mowing. Each listing shows what's in the house, such as laundry, parking and air conditioning.</p></details>
+      <details><summary>Do I need a co-signer?</summary><p>Yes. Every tenant needs a parent or guardian to co-sign the lease.</p></details>
+      <details><summary>Can I rent for just one semester?</summary><p>On select homes, yes. Semester and 6-month leases depend on availability, so send us your dates and we'll tell you what fits.</p></details>
+      <details><summary>How big are the homes?</summary><p>Our homes have 2 to 7 bedrooms. Some are duplexes with separate upper and lower units, each with its own kitchen and entrance, so a big group can rent the whole building.</p></details>
+      <details><summary>I'm not in Toledo yet. Can I still see a house?</summary><p>Yes. Ask us for a live video walkthrough and we'll schedule one.</p></details>
+      <details><summary>Are you part of the University of Toledo?</summary><p>No. <?php bloginfo( 'name' ); ?> is an independent, privately owned landlord. We are not affiliated with or endorsed by the University of Toledo.</p></details>
+    </div>
   </div>
 </section>
 
 <!-- CONTACT / APPLY -->
-<section id="contact">
-  <div class="sl">Apply Now</div>
-  <div class="st">Start Your Application</div>
-  <p class="ssub">Fill out the form below and we will be in touch within 24 hours. Fields marked * are required.</p>
-  <div class="cg">
-    <div class="cf">
-      <?php echo do_shortcode('[forminator_form id="70"]'); ?>
-    </div>
-    <div class="ci">
-      <div class="cit"><div class="cion">&#128222;</div><div><h4>Call or Text</h4><p><?php echo esc_html( utsr_phone() ); ?><br>Available 7 days a week</p></div></div>
-      <div class="cit"><div class="cion">&#9993;</div><div><h4>Email</h4><p><?php echo esc_html( utsr_email() ); ?><br>We reply within 24 hours</p></div></div>
-      <div class="cit"><div class="cion">&#128205;</div><div><h4>Area Served</h4><p><?php echo esc_html( utsr_area() ); ?></p></div></div>
-      <div class="cit"><div class="cion">&#9888;</div><div><h4>Independent Landlord</h4><p><?php bloginfo( 'name' ); ?> is a private landlord. We are <strong>not affiliated</strong> with the University of Toledo.</p></div></div>
+<section class="section" id="contact">
+  <div class="wrap">
+    <div class="contact">
+      <div class="contact-info">
+        <p class="eyebrow">Tours &amp; applications</p>
+        <h2>Let's find your house</h2>
+        <p class="lede">Send the form and we'll reply within 24 hours. For the fastest answer, call or text.</p>
+        <ul class="contact-list">
+          <li><span class="feature-ic"><?php echo utsr_icon( 'phone', 22 ); ?></span><div><b>Call or text</b><a href="tel:<?php echo esc_attr( $tel ); ?>"><?php echo esc_html( utsr_phone() ); ?></a><span>7 days a week</span></div></li>
+          <li><span class="feature-ic"><?php echo utsr_icon( 'mail', 22 ); ?></span><div><b>Email</b><a href="mailto:<?php echo esc_attr( utsr_email() ); ?>"><?php echo esc_html( utsr_email() ); ?></a><span>Replies within 24 hours</span></div></li>
+          <li><span class="feature-ic"><?php echo utsr_icon( 'pin', 22 ); ?></span><div><b>Where</b><span><?php echo esc_html( utsr_area() ); ?></span></div></li>
+        </ul>
+      </div>
+      <div class="form-card">
+        <h3>Start your application</h3>
+        <p class="form-note">Fields marked * are required.</p>
+        <?php echo do_shortcode( '[forminator_form id="70"]' ); ?>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- LIGHTBOX -->
-<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
-  <button class="lb-close" onclick="closeLightbox()" aria-label="Close">&#10005;</button>
-  <button class="lb-prev" onclick="lbMove(-1)" aria-label="Previous photo">&#8592;</button>
-  <img class="lb-img" id="lb-img" src="" alt="">
-  <button class="lb-next" onclick="lbMove(1)" aria-label="Next photo">&#8594;</button>
-  <div class="lb-count" id="lb-count"></div>
-</div>
-
-<!-- MODAL -->
-<div class="mo" id="modal" onclick="closeModal(event)">
-  <div class="md">
-    <button class="mc" onclick="closeModal()">&#10005;</button>
-    <div class="mbadge" id="mb"></div>
-    <h2 id="mt"></h2>
-    <div class="maddr" id="ma"></div>
-    <div class="mrb" id="mr"></div>
-    <div class="mis">
-      <div class="mip">Tenants pay all utilities</div>
-      <div class="mip">Lawn mowing by landlord</div>
-    </div>
-    <div id="mthumb"></div>
-    <p class="mdesc" id="mdesc"></p>
-    <div class="mfeats" id="mf"></div>
-    <div id="mu"></div>
-    <div class="mab" id="mbtns"></div>
-  </div>
-</div>
+</main>
 
 <?php get_footer(); ?>
