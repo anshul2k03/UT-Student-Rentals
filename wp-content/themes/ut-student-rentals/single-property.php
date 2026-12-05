@@ -28,7 +28,7 @@ $shown = $total >= 5 ? 5 : ( $total >= 3 ? 3 : $total );
     <nav class="crumbs" aria-label="Breadcrumb">
       <a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a>
       <?php echo utsr_icon( 'right', 14 ); ?>
-      <a href="<?php echo esc_url( home_url( '/#properties' ) ); ?>">Homes</a>
+      <a href="<?php echo esc_url( home_url( '/#properties' ) ); ?>">Properties</a>
       <?php echo utsr_icon( 'right', 14 ); ?>
       <span><?php echo esc_html( $p['title'] ); ?></span>
     </nav>
@@ -73,7 +73,7 @@ $shown = $total >= 5 ? 5 : ( $total >= 3 ? 3 : $total );
         <?php endif; ?>
 
         <?php if ( trim( wp_strip_all_tags( $desc ) ) !== '' ) : ?>
-          <h2 class="sp-h2">About this home</h2>
+          <h2 class="sp-h2">About this property</h2>
           <div class="prose"><?php echo wp_kses_post( $desc ); ?></div>
         <?php endif; ?>
 

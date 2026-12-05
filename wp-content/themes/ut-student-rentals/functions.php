@@ -18,8 +18,8 @@ add_action( 'after_setup_theme', 'utsr_setup' );
 // ── ENQUEUE ───────────────────────────────────────────────
 function utsr_enqueue() {
     wp_enqueue_style( 'google-fonts', 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap', array(), null );
-    wp_enqueue_style( 'utsr-style', get_template_directory_uri() . '/assets/css/main.css', array(), '2.4' );
-    wp_enqueue_script( 'utsr-script', get_template_directory_uri() . '/assets/js/main.js', array(), '2.4', true );
+    wp_enqueue_style( 'utsr-style', get_template_directory_uri() . '/assets/css/main.css', array(), '2.5' );
+    wp_enqueue_script( 'utsr-script', get_template_directory_uri() . '/assets/js/main.js', array(), '2.5', true );
 }
 add_action( 'wp_enqueue_scripts', 'utsr_enqueue' );
 
@@ -164,7 +164,7 @@ function utsr_customizer( $wp_customize ) {
     $wp_customize->add_setting( 'utsr_hero_photo',    array( 'default' => '', 'sanitize_callback' => 'esc_url_raw' ) );
     $wp_customize->add_setting( 'utsr_hero_headline', array( 'default' => utsr_hero_defaults( 'headline' ), 'sanitize_callback' => 'sanitize_text_field' ) );
     $wp_customize->add_setting( 'utsr_hero_subhead',  array( 'default' => utsr_hero_defaults( 'subhead' ),  'sanitize_callback' => 'sanitize_textarea_field' ) );
-    $wp_customize->add_control( new WP_Customize_Image_Control( $wp_customize, 'utsr_hero_photo', array( 'label' => 'Hero photo', 'description' => 'One of your homes, landscape, at least 1600px wide. Leave empty to use the photo of the first available listing. Do not use University of Toledo photos or logos.', 'section' => 'utsr_hero' ) ) );
+    $wp_customize->add_control( new WP_Customize_Image_Control( $wp_customize, 'utsr_hero_photo', array( 'label' => 'Hero photo', 'description' => 'One of your properties, landscape, at least 1600px wide. Leave empty to use the photo of the first available listing. Do not use University of Toledo photos or logos.', 'section' => 'utsr_hero' ) ) );
     $wp_customize->add_control( 'utsr_hero_headline', array( 'label' => 'Headline', 'section' => 'utsr_hero', 'type' => 'text' ) );
     $wp_customize->add_control( 'utsr_hero_subhead',  array( 'label' => 'Subheadline', 'section' => 'utsr_hero', 'type' => 'textarea' ) );
 
@@ -280,8 +280,8 @@ function utsr_badge( $status ) {
 
 function utsr_hero_defaults( $k ) {
     $d = array(
-        'headline' => 'Student homes a short walk from campus.',
-        'subhead'  => '2 to 7 bedroom homes next to the University of Toledo. Bring your group, split the rent, walk to class.',
+        'headline' => 'Student rentals a short walk from campus.',
+        'subhead'  => '2 to 7 bedroom properties next to the University of Toledo. Bring your group, split the rent, walk to class.',
     );
     return $d[ $k ];
 }

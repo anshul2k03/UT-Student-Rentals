@@ -27,7 +27,7 @@ foreach ( $listings as $p ) {
     <h1><?php echo esc_html( $headline ); ?></h1>
     <p class="hero-sub"><?php echo esc_html( $subhead ); ?></p>
     <div class="hero-ctas">
-      <a href="#properties" class="btn btn-accent btn-lg">See available homes</a>
+      <a href="#properties" class="btn btn-accent btn-lg">See available properties</a>
       <a href="#contact" class="btn btn-ghost btn-lg">Book a tour</a>
     </div>
     <ul class="hero-proof">
@@ -43,11 +43,11 @@ foreach ( $listings as $p ) {
   <div class="wrap">
     <div class="section-head split">
       <div>
-        <p class="eyebrow">Available homes</p>
-        <h2>Find a home for your group</h2>
-        <p class="lede">Your group gets the whole place, not a room in a complex. Tap a home for photos, details and a map.</p>
+        <p class="eyebrow">Available properties</p>
+        <h2>Find a property for your group</h2>
+        <p class="lede">Your group gets the whole place, not a room in a complex. Tap a property for photos, details and a map.</p>
       </div>
-      <div class="filters" role="group" aria-label="Filter homes">
+      <div class="filters" role="group" aria-label="Filter properties">
         <label class="search">
           <span class="sr-only">Search by street</span>
           <?php echo utsr_icon( 'pin', 18 ); ?>
@@ -90,13 +90,13 @@ foreach ( $listings as $p ) {
           </ul>
           <div class="card-foot">
             <span class="price<?php echo utsr_has_price( $d['rent'] ) ? '' : ' price-ask'; ?>"><?php echo esc_html( utsr_has_price( $d['rent'] ) ? $d['rent'] : 'Ask for pricing' ); ?></span>
-            <span class="card-link">View home <?php echo utsr_icon( 'arrow', 16 ); ?></span>
+            <span class="card-link">View property <?php echo utsr_icon( 'arrow', 16 ); ?></span>
           </div>
         </div>
       </a>
       <?php endforeach; ?>
     </div>
-    <p class="cards-empty" id="cards-empty" hidden>No homes match that search. <button type="button" class="link-btn" id="clear-filters">Show all homes</button></p>
+    <p class="cards-empty" id="cards-empty" hidden>No properties match that search. <button type="button" class="link-btn" id="clear-filters">Show all properties</button></p>
     <?php else : ?>
       <p class="cards-empty">New listings are on the way. <a href="#contact">Tell us what you're looking for</a> and we'll reach out first.</p>
     <?php endif; ?>
@@ -104,7 +104,7 @@ foreach ( $listings as $p ) {
     <div class="callout">
       <div>
         <h3>Need a smaller place, a semester lease, or roommates?</h3>
-        <p>Tell us your group size, budget and move-in month. We'll match you with what fits, including homes that open up later.</p>
+        <p>Tell us your group size, budget and move-in month. We'll match you with what fits, including properties that open up later.</p>
       </div>
       <a href="#contact" class="btn btn-dark">Tell us what you need</a>
     </div>
@@ -116,10 +116,10 @@ foreach ( $listings as $p ) {
   <div class="wrap">
     <div class="section-head center">
       <p class="eyebrow">Why students rent with us</p>
-      <h2>A real home, a landlord who picks up</h2>
+      <h2>Well-kept properties, a landlord who picks up</h2>
     </div>
     <div class="features">
-      <div class="feature"><span class="feature-ic"><?php echo utsr_icon( 'walk', 24 ); ?></span><h3>Blocks from campus</h3><p>Every home is a short walk from UT main campus. No parking passes, no shuttle.</p></div>
+      <div class="feature"><span class="feature-ic"><?php echo utsr_icon( 'walk', 24 ); ?></span><h3>Blocks from campus</h3><p>Every property is a short walk from UT main campus. No parking passes, no shuttle.</p></div>
       <div class="feature"><span class="feature-ic"><?php echo utsr_icon( 'users', 24 ); ?></span><h3>Made for groups</h3><p>2 to 7 bedrooms, so you live with your own friends and split the rent.</p></div>
       <div class="feature"><span class="feature-ic"><?php echo utsr_icon( 'message', 24 ); ?></span><h3>Quick answers</h3><p>Call or text and talk to a real person, not a call center.</p></div>
       <div class="feature"><span class="feature-ic"><?php echo utsr_icon( 'wrench', 24 ); ?></span><h3>Fast maintenance</h3><p>When something breaks, tell us and we get it fixed quickly.</p></div>
@@ -135,7 +135,7 @@ foreach ( $listings as $p ) {
     <div class="section-head center">
       <p class="eyebrow">Lease options</p>
       <h2>Move in when it works for you</h2>
-      <p class="lede">Ask about current rates and dates for any home.</p>
+      <p class="lede">Ask about current rates and dates for any property.</p>
     </div>
     <div class="leases">
       <div class="lease">
@@ -143,7 +143,7 @@ foreach ( $listings as $p ) {
         <h3>Spring 2027</h3>
         <p>Move in for the spring semester. Ideal for transfers, January starts and grad students.</p>
         <ul class="ticks">
-          <li><?php echo utsr_icon( 'check', 18 ); ?> Homes ready for January move-in</li>
+          <li><?php echo utsr_icon( 'check', 18 ); ?> Properties ready for January move-in</li>
           <li><?php echo utsr_icon( 'check', 18 ); ?> Ask about staying through 2027&ndash;28</li>
         </ul>
         <a href="#contact" class="btn btn-dark btn-block">Ask about Spring</a>
@@ -151,9 +151,9 @@ foreach ( $listings as $p ) {
       <div class="lease lease-featured">
         <span class="lease-tag">Most popular</span>
         <h3>2027&ndash;28 school year</h3>
-        <p>A full-year lease for your group. The best choice of homes goes to groups who sign early.</p>
+        <p>A full-year lease for your group. The best choice of properties goes to groups who sign early.</p>
         <ul class="ticks">
-          <li><?php echo utsr_icon( 'check', 18 ); ?> Pick your home before it's gone</li>
+          <li><?php echo utsr_icon( 'check', 18 ); ?> Pick your property before it's gone</li>
           <li><?php echo utsr_icon( 'check', 18 ); ?> Current tenants get first chance to renew</li>
         </ul>
         <a href="#contact" class="btn btn-accent btn-block">Reserve a tour</a>
@@ -161,7 +161,7 @@ foreach ( $listings as $p ) {
       <div class="lease">
         <span class="lease-tag">Flexible</span>
         <h3>Semester &amp; 6-month</h3>
-        <p>Shorter terms on select homes for students who only need one semester.</p>
+        <p>Shorter terms on select properties for students who only need one semester.</p>
         <ul class="ticks">
           <li><?php echo utsr_icon( 'check', 18 ); ?> Limited availability</li>
           <li><?php echo utsr_icon( 'check', 18 ); ?> Tell us your exact dates</li>
@@ -180,7 +180,7 @@ foreach ( $listings as $p ) {
   <div class="nbh-copy">
     <p class="eyebrow eyebrow-light">The location</p>
     <h2>Right next to campus</h2>
-    <p>Our homes sit on quiet residential streets directly next to the University of Toledo main campus.</p>
+    <p>Our properties sit on quiet residential streets directly next to the University of Toledo main campus.</p>
     <p>Class, food and shops are all within walking distance, so you can leave the car at home.</p>
     <ul class="nbh-list">
       <li><?php echo utsr_icon( 'walk', 18 ); ?> Walk to class</li>
@@ -198,7 +198,7 @@ foreach ( $listings as $p ) {
       <h2>From first tour to move-in</h2>
     </div>
     <ol class="steps">
-      <li><span class="step-n">1</span><h3>Pick a few homes</h3><p>Browse the listings and filter by group size.</p></li>
+      <li><span class="step-n">1</span><h3>Pick a few properties</h3><p>Browse the listings and filter by group size.</p></li>
       <li><span class="step-n">2</span><h3>Book a tour</h3><p><a href="tel:<?php echo esc_attr( $tel ); ?>">Call</a>, <a href="sms:<?php echo esc_attr( $tel ); ?>">text</a> or <a href="#contact">use the form</a>. Evenings and weekends work.</p></li>
       <li><span class="step-n">3</span><h3>Apply as a group</h3><p>Each person in your group fills out one short application.</p></li>
       <li><span class="step-n">4</span><h3>Sign and move in</h3><p>Sign the lease, pick up your keys, and settle in.</p></li>
@@ -215,9 +215,9 @@ foreach ( $listings as $p ) {
     </div>
     <div class="faq">
       <details><summary>What's included in the rent?</summary><p>Tenants pay all utilities. We take care of lawn mowing. Each listing shows what's included, such as laundry, parking and air conditioning.</p></details>
-      <details><summary>Can I rent for just one semester?</summary><p>On select homes, yes. Semester and 6-month leases depend on availability, so send us your dates and we'll tell you what fits.</p></details>
-      <details><summary>How big are the homes?</summary><p>Our homes have 2 to 7 bedrooms, so groups of almost any size can live together.</p></details>
-      <details><summary>I'm not in Toledo yet. Can I still see a home?</summary><p>Yes. Ask us for a live video walkthrough and we'll schedule one.</p></details>
+      <details><summary>Can I rent for just one semester?</summary><p>On select properties, yes. Semester and 6-month leases depend on availability, so send us your dates and we'll tell you what fits.</p></details>
+      <details><summary>How big are the properties?</summary><p>Our properties have 2 to 7 bedrooms, so groups of almost any size can live together.</p></details>
+      <details><summary>I'm not in Toledo yet. Can I still see a property?</summary><p>Yes. Ask us for a live video walkthrough and we'll schedule one.</p></details>
       <details><summary>Are you part of the University of Toledo?</summary><p>No. <?php bloginfo( 'name' ); ?> is an independent, privately owned landlord. We are not affiliated with or endorsed by the University of Toledo.</p></details>
     </div>
   </div>
@@ -229,7 +229,7 @@ foreach ( $listings as $p ) {
     <div class="contact">
       <div class="contact-info">
         <p class="eyebrow">Tours &amp; applications</p>
-        <h2>Let's find your home</h2>
+        <h2>Let's find the right property</h2>
         <p class="lede">Send the form and we'll reply within 24 hours. For the fastest answer, call or text.</p>
         <ul class="contact-list">
           <li><span class="feature-ic"><?php echo utsr_icon( 'phone', 22 ); ?></span><div><b>Call or text</b><a href="tel:<?php echo esc_attr( $tel ); ?>"><?php echo esc_html( utsr_phone() ); ?></a><span>7 days a week</span></div></li>

@@ -3,7 +3,7 @@
   <div class="wrap">
     <div class="footer-cta">
       <div>
-        <h2>Ready to see a home?</h2>
+        <h2>Ready to see a property?</h2>
         <p>Tours most evenings and weekends. Bring your group.</p>
       </div>
       <div class="footer-cta-btns">
@@ -18,11 +18,11 @@
           <span class="brand-mark"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/logo.png' ); ?>" alt="" width="40" height="40"></span>
           <span class="brand-text"><span class="brand-name"><?php bloginfo( 'name' ); ?></span><span class="brand-tag">Off-campus student housing &middot; Toledo, OH</span></span>
         </a>
-        <p>Student homes for groups, a short walk from the University of Toledo.</p>
+        <p>Student rental properties for groups, a short walk from the University of Toledo.</p>
       </div>
       <div class="footer-col">
-        <h4>Homes</h4>
-        <a href="<?php echo esc_url( home_url( '/#properties' ) ); ?>">All homes</a>
+        <h4>Properties</h4>
+        <a href="<?php echo esc_url( home_url( '/#properties' ) ); ?>">All properties</a>
         <a href="<?php echo esc_url( home_url( '/#leases' ) ); ?>">Lease options</a>
         <a href="<?php echo esc_url( home_url( '/#neighborhood' ) ); ?>">Location</a>
       </div>

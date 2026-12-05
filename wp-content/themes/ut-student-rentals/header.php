@@ -14,7 +14,7 @@
 <div class="announce">
   <span>Now leasing for Spring 2027 and the 2027&ndash;28 school year</span>
   <span class="announce-sep" aria-hidden="true">&middot;</span>
-  <a href="<?php echo esc_url( home_url( '/#properties' ) ); ?>"><?php echo (int) $utsr_avail; ?> <?php echo $utsr_avail === 1 ? 'home' : 'homes'; ?> available <?php echo utsr_icon( 'arrow', 14 ); ?></a>
+  <a href="<?php echo esc_url( home_url( '/#properties' ) ); ?>"><?php echo (int) $utsr_avail; ?> <?php echo $utsr_avail === 1 ? 'property' : 'properties'; ?> available <?php echo utsr_icon( 'arrow', 14 ); ?></a>
 </div>
 <?php endif; ?>
 
@@ -38,7 +38,7 @@
     </a>
 
     <nav class="nav" id="nav" aria-label="Main">
-      <a href="<?php echo esc_url( home_url( '/#properties' ) ); ?>">Homes</a>
+      <a href="<?php echo esc_url( home_url( '/#properties' ) ); ?>">Properties</a>
       <a href="<?php echo esc_url( home_url( '/#leases' ) ); ?>">Lease options</a>
       <a href="<?php echo esc_url( home_url( '/#how' ) ); ?>">How it works</a>
       <a href="<?php echo esc_url( home_url( '/#faq' ) ); ?>">FAQ</a>
