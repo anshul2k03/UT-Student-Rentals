@@ -57,7 +57,6 @@ $shown = $total >= 5 ? 5 : ( $total >= 3 ? 3 : $total );
           <?php if ( $p['beds'] ) : ?><li><?php echo utsr_icon( 'bed', 22 ); ?><b><?php echo esc_html( $p['beds'] ); ?></b><span>Bedrooms</span></li><?php endif; ?>
           <?php if ( $p['baths'] ) : ?><li><?php echo utsr_icon( 'bath', 22 ); ?><b><?php echo esc_html( $p['baths'] ); ?></b><span>Bathrooms</span></li><?php endif; ?>
           <?php if ( $p['distance'] ) : ?><li><?php echo utsr_icon( 'walk', 22 ); ?><b><?php echo esc_html( $p['distance'] ); ?></b><span>To campus</span></li><?php endif; ?>
-          <li><?php echo utsr_icon( 'home', 22 ); ?><b><?php echo $p['type'] === 'duplex' ? 'Duplex' : 'House'; ?></b><span>Type</span></li>
         </ul>
 
         <?php if ( ! empty( $p['units'] ) ) : ?>
@@ -85,7 +84,7 @@ $shown = $total >= 5 ? 5 : ( $total >= 3 ? 3 : $total );
           <?php endforeach; ?>
           <li><?php echo utsr_icon( 'check', 18 ); ?> Lawn mowing by landlord</li>
         </ul>
-        <p class="sp-note">Tenants pay all utilities. A parent or guardian co-signer is required for each tenant.</p>
+        <p class="sp-note">Tenants pay all utilities.</p>
 
         <?php if ( $p['address'] ) : ?>
           <h2 class="sp-h2">Location</h2>

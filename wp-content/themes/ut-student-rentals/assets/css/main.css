@@ -178,6 +178,9 @@ button{font:inherit;color:inherit}
 /* ---------- Neighborhood ---------- */
 .nbh{display:grid;grid-template-columns:1.1fr 1fr;background:var(--ink);color:#fff}
 .nbh-media{min-height:480px;position:relative;background:var(--ink-2)}
+.nbh.nbh-noimg{grid-template-columns:1fr;text-align:center}
+.nbh-noimg .nbh-copy{align-items:center}
+.nbh-noimg .nbh-list{align-items:center}
 .nbh-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .nbh-copy{padding:88px clamp(28px,6vw,96px);display:flex;flex-direction:column;justify-content:center}
 .nbh-copy h2{color:#fff;font-size:clamp(30px,3.4vw,44px)}

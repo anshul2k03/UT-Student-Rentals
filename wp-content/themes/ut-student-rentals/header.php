@@ -33,7 +33,7 @@
       </span>
       <span class="brand-text">
         <span class="brand-name"><?php bloginfo( 'name' ); ?></span>
-        <span class="brand-tag">Off-campus houses &middot; Toledo, OH</span>
+        <span class="brand-tag">Off-campus student housing &middot; Toledo, OH</span>
       </span>
     </a>
 

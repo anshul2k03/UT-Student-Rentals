@@ -18,8 +18,8 @@ add_action( 'after_setup_theme', 'utsr_setup' );
 // ── ENQUEUE ───────────────────────────────────────────────
 function utsr_enqueue() {
     wp_enqueue_style( 'google-fonts', 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap', array(), null );
-    wp_enqueue_style( 'utsr-style', get_template_directory_uri() . '/assets/css/main.css', array(), '2.3' );
-    wp_enqueue_script( 'utsr-script', get_template_directory_uri() . '/assets/js/main.js', array(), '2.3', true );
+    wp_enqueue_style( 'utsr-style', get_template_directory_uri() . '/assets/css/main.css', array(), '2.4' );
+    wp_enqueue_script( 'utsr-script', get_template_directory_uri() . '/assets/js/main.js', array(), '2.4', true );
 }
 add_action( 'wp_enqueue_scripts', 'utsr_enqueue' );
 
@@ -164,20 +164,10 @@ function utsr_customizer( $wp_customize ) {
     $wp_customize->add_setting( 'utsr_hero_photo',    array( 'default' => '', 'sanitize_callback' => 'esc_url_raw' ) );
     $wp_customize->add_setting( 'utsr_hero_headline', array( 'default' => utsr_hero_defaults( 'headline' ), 'sanitize_callback' => 'sanitize_text_field' ) );
     $wp_customize->add_setting( 'utsr_hero_subhead',  array( 'default' => utsr_hero_defaults( 'subhead' ),  'sanitize_callback' => 'sanitize_textarea_field' ) );
-    $wp_customize->add_control( new WP_Customize_Image_Control( $wp_customize, 'utsr_hero_photo', array( 'label' => 'Hero photo', 'description' => 'One of your houses, landscape, at least 1600px wide. Leave empty to use the photo of the first available listing. Do not use University of Toledo photos or logos.', 'section' => 'utsr_hero' ) ) );
+    $wp_customize->add_control( new WP_Customize_Image_Control( $wp_customize, 'utsr_hero_photo', array( 'label' => 'Hero photo', 'description' => 'One of your homes, landscape, at least 1600px wide. Leave empty to use the photo of the first available listing. Do not use University of Toledo photos or logos.', 'section' => 'utsr_hero' ) ) );
     $wp_customize->add_control( 'utsr_hero_headline', array( 'label' => 'Headline', 'section' => 'utsr_hero', 'type' => 'text' ) );
     $wp_customize->add_control( 'utsr_hero_subhead',  array( 'label' => 'Subheadline', 'section' => 'utsr_hero', 'type' => 'textarea' ) );
 
-    // Neighborhood
-    $wp_customize->add_section( 'utsr_neighborhood', array( 'title' => 'Neighborhood Section', 'priority' => 32 ) );
-    $wp_customize->add_setting( 'utsr_nbh_image', array( 'default' => '', 'sanitize_callback' => 'esc_url_raw' ) );
-    $wp_customize->add_setting( 'utsr_nbh_title', array( 'default' => 'Bancroft Hills - Right Next to Campus', 'sanitize_callback' => 'sanitize_text_field' ) );
-    $wp_customize->add_setting( 'utsr_nbh_text1', array( 'default' => 'All of our properties are located in the Bancroft Hills neighborhood, one of Toledo\'s most established residential areas - directly adjacent to the University of Toledo main campus.', 'sanitize_callback' => 'sanitize_textarea_field' ) );
-    $wp_customize->add_setting( 'utsr_nbh_text2', array( 'default' => 'Tree-lined streets, quiet residential blocks, and everything you need within walking distance.', 'sanitize_callback' => 'sanitize_textarea_field' ) );
-    $wp_customize->add_control( new WP_Customize_Image_Control( $wp_customize, 'utsr_nbh_image', array( 'label' => 'Neighborhood Photo', 'description' => 'Upload your neighborhood photo here (e.g. Bancroft Hills sign)', 'section' => 'utsr_neighborhood' ) ) );
-    $wp_customize->add_control( 'utsr_nbh_title', array( 'label' => 'Section Title',  'section' => 'utsr_neighborhood', 'type' => 'text' ) );
-    $wp_customize->add_control( 'utsr_nbh_text1', array( 'label' => 'Paragraph 1',    'section' => 'utsr_neighborhood', 'type' => 'textarea' ) );
-    $wp_customize->add_control( 'utsr_nbh_text2', array( 'label' => 'Paragraph 2',    'section' => 'utsr_neighborhood', 'type' => 'textarea' ) );
 }
 add_action( 'customize_register', 'utsr_customizer' );
 
@@ -290,8 +280,8 @@ function utsr_badge( $status ) {
 
 function utsr_hero_defaults( $k ) {
     $d = array(
-        'headline' => 'Student houses a short walk from campus.',
-        'subhead'  => 'Owner-managed 2 to 7 bedroom houses and duplexes in Bancroft Hills. Bring your group, split the rent, walk to class.',
+        'headline' => 'Student homes a short walk from campus.',
+        'subhead'  => '2 to 7 bedroom homes next to the University of Toledo. Bring your group, split the rent, walk to class.',
     );
     return $d[ $k ];
 }
@@ -339,7 +329,18 @@ function utsr_hero_photo() {
         if ( ! $s || $s === 'available' ) return $url;
         if ( ! $fallback ) $fallback = $url;
     }
-    return $fallback ?: get_template_directory_uri() . '/assets/images/bancroft-hills.jpeg';
+    return $fallback;
+}
+
+/** A listing photo different from the hero, for the location section ('' if none). */
+function utsr_second_photo( $not ) {
+    foreach ( utsr_listings() as $p ) {
+        if ( ! has_post_thumbnail( $p->ID ) ) continue;
+        $url = get_the_post_thumbnail_url( $p->ID, 'large' );
+        $full = get_the_post_thumbnail_url( $p->ID, 'full' );
+        if ( $url && $full !== $not && $url !== $not ) return $url;
+    }
+    return '';
 }
 
 /** Card image: featured image, else the first photo in the description. */

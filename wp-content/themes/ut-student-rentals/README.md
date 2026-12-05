@@ -44,7 +44,7 @@ ut-student-rentals/
 └── assets/
     ├── css/main.css        ← All styles
     ├── js/main.js          ← Mobile menu, listing filters, photo lightbox
-    └── images/             ← Logo, Bancroft Hills photo
+    └── images/             ← Logo
 ```
 
 Property meta keys (saved by the Property Details box): `utsr_address`, `utsr_rent`,
