@@ -18,8 +18,8 @@ add_action( 'after_setup_theme', 'utsr_setup' );
 // ── ENQUEUE ───────────────────────────────────────────────
 function utsr_enqueue() {
     wp_enqueue_style( 'google-fonts', 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap', array(), null );
-    wp_enqueue_style( 'utsr-style', get_template_directory_uri() . '/assets/css/main.css', array(), '2.2' );
-    wp_enqueue_script( 'utsr-script', get_template_directory_uri() . '/assets/js/main.js', array(), '2.2', true );
+    wp_enqueue_style( 'utsr-style', get_template_directory_uri() . '/assets/css/main.css', array(), '2.3' );
+    wp_enqueue_script( 'utsr-script', get_template_directory_uri() . '/assets/js/main.js', array(), '2.3', true );
 }
 add_action( 'wp_enqueue_scripts', 'utsr_enqueue' );
 
@@ -296,9 +296,17 @@ function utsr_hero_defaults( $k ) {
     return $d[ $k ];
 }
 
-/** A real listing has an address; placeholder "properties" (info cards) don't. */
+/**
+ * A real listing is a house with a street address ("2158 Wyndhurst Ave ...").
+ * Info cards published as "properties" (e.g. "Single Semester or 6 Month lease",
+ * "2-3 Bedroom Properties") are not listings: they're excluded by slug, and any
+ * post whose address doesn't start with a street number is excluded too.
+ */
 function utsr_is_listing( $id ) {
-    return trim( (string) get_post_meta( $id, 'utsr_address', true ) ) !== '';
+    $not_listings = array( 'single-semester-or-6-month-lease', '2-3-bedroom-properties' );
+    if ( in_array( get_post_field( 'post_name', $id ), $not_listings, true ) ) return false;
+    $addr = trim( (string) get_post_meta( $id, 'utsr_address', true ) );
+    return (bool) preg_match( '/^\d+\s+\S/', $addr );
 }
 
 function utsr_listings() {

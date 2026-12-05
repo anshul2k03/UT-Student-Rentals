@@ -360,8 +360,10 @@ body.lb-open{overflow:hidden}
   .brand-name{font-size:16px}
   .brand-tag{font-size:9.5px}
 
-  .hero{min-height:calc(100svh - var(--header-h) - 52px);max-height:720px}
-  .hero-in{padding-top:96px;padding-bottom:32px}
+  /* Height comes from the content, so the headline and both buttons sit above the sticky bar. */
+  .hero{min-height:0}
+  .hero-in{padding-top:clamp(110px,22svh,200px);padding-bottom:28px}
+  .hero .eyebrow{font-size:11.5px;letter-spacing:.1em;margin-bottom:10px}
   .hero h1{font-size:clamp(34px,10vw,44px)}
   .hero-sub{font-size:16px;margin-top:14px}
   .hero-ctas{flex-direction:column;margin-top:22px;gap:10px}
