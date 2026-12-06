@@ -111,6 +111,53 @@
     }, { passive: true });
   }
 
+  /* ── Quick lead form ─────────────────────────────────── */
+  var lead = document.querySelector("form.lead");
+  if (lead) {
+    // Where the visitor came from (stored with the lead).
+    var src = lead.querySelector("[data-lead-src]");
+    if (src) {
+      var q = new URLSearchParams(location.search), parts = [];
+      ["utm_source", "utm_medium", "utm_campaign"].forEach(function (k) { if (q.get(k)) parts.push(k.replace("utm_", "") + "=" + q.get(k)); });
+      if (document.referrer && document.referrer.indexOf(location.host) === -1) parts.push("ref=" + document.referrer);
+      src.value = parts.join(" ").slice(0, 300);
+    }
+    // Prefill from links like /?intent=apply&property=slug#contact (also covers cached pages).
+    var qs = new URLSearchParams(location.search);
+    ["property", "movein"].forEach(function (n) {
+      var v = qs.get(n), el = lead.elements[n];
+      if (v && el && el.querySelector('option[value="' + v.replace(/[^a-z0-9-]/gi, "") + '"]')) el.value = v;
+    });
+    var it = qs.get("intent");
+    if (it) lead.querySelectorAll('input[name="intent"]').forEach(function (r) { r.checked = r.value === it; });
+
+    var checks = {
+      name: function (v) { return v.trim().length >= 2 || "Please enter your name."; },
+      phone: function (v) { return v.replace(/\D/g, "").length >= 10 || "Please enter a 10-digit phone number."; },
+      email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || "Please enter a valid email."; }
+    };
+    var setBad = function (input, msg) {
+      var fld = input.closest(".fld"), m = fld.querySelector(".fld-msg");
+      fld.classList.toggle("is-bad", !!msg);
+      input.setAttribute("aria-invalid", msg ? "true" : "false");
+      if (msg && !m) { m = document.createElement("span"); m.className = "fld-msg"; m.id = "msg-" + input.name; fld.appendChild(m); input.setAttribute("aria-describedby", m.id); }
+      if (m) { m.textContent = msg || ""; if (!msg) m.remove(); }
+    };
+    var test = function (input) { var r = checks[input.name](input.value); setBad(input, r === true ? "" : r); return r === true; };
+    Object.keys(checks).forEach(function (n) {
+      var i = lead.elements[n];
+      i.addEventListener("blur", function () { if (i.value) test(i); });
+      i.addEventListener("input", function () { if (i.closest(".fld").classList.contains("is-bad")) test(i); });
+    });
+    lead.addEventListener("submit", function (e) {
+      var first = null;
+      Object.keys(checks).forEach(function (n) { var i = lead.elements[n]; if (!test(i) && !first) first = i; });
+      if (first) { e.preventDefault(); first.focus(); return; }
+      var b = lead.querySelector(".lead-submit");
+      b.disabled = true; b.textContent = "Sending...";
+    });
+  }
+
   /* ── Close the menu on Escape ────────────────────────── */
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && document.body.classList.contains("menu-open")) setMenu(false);

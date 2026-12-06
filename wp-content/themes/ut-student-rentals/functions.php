@@ -18,8 +18,8 @@ add_action( 'after_setup_theme', 'utsr_setup' );
 // ── ENQUEUE ───────────────────────────────────────────────
 function utsr_enqueue() {
     wp_enqueue_style( 'google-fonts', 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap', array(), null );
-    wp_enqueue_style( 'utsr-style', get_template_directory_uri() . '/assets/css/main.css', array(), '2.5' );
-    wp_enqueue_script( 'utsr-script', get_template_directory_uri() . '/assets/js/main.js', array(), '2.5', true );
+    wp_enqueue_style( 'utsr-style', get_template_directory_uri() . '/assets/css/main.css', array(), '2.6' );
+    wp_enqueue_script( 'utsr-script', get_template_directory_uri() . '/assets/js/main.js', array(), '2.6', true );
 }
 add_action( 'wp_enqueue_scripts', 'utsr_enqueue' );
 
@@ -143,6 +143,8 @@ function utsr_save_meta( $post_id ) {
 }
 add_action( 'save_post_property', 'utsr_save_meta' );
 
+require_once get_template_directory() . '/inc/leads.php';
+
 // ── CUSTOMIZER ────────────────────────────────────────────
 function utsr_customizer( $wp_customize ) {
 
@@ -157,6 +159,14 @@ function utsr_customizer( $wp_customize ) {
         $wp_customize->add_setting( $key, array( 'default' => $f['default'], 'sanitize_callback' => 'sanitize_text_field' ) );
         $wp_customize->add_control( $key, array( 'label' => $f['label'], 'section' => 'utsr_contact', 'type' => 'text' ) );
     }
+    $wp_customize->add_setting( 'utsr_form_mode', array( 'default' => 'quick', 'sanitize_callback' => function ( $v ) { return $v === 'forminator' ? 'forminator' : 'quick'; } ) );
+    $wp_customize->add_control( 'utsr_form_mode', array(
+        'label'       => 'Contact form',
+        'description' => 'Quick form: short tour/apply form built into the theme. Requests are emailed to the address above and saved under Leads in the admin menu.',
+        'section'     => 'utsr_contact',
+        'type'        => 'radio',
+        'choices'     => array( 'quick' => 'Quick form (recommended)', 'forminator' => 'Forminator form #70 (old long form)' ),
+    ) );
 
     // Hero (v2.2 keys; the old utsr_hero_image / title / sub settings are no longer used,
     // so the old stadium photo and slogan stored in the database can't come back).

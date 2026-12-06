@@ -146,7 +146,7 @@ foreach ( $listings as $p ) {
           <li><?php echo utsr_icon( 'check', 18 ); ?> Properties ready for January move-in</li>
           <li><?php echo utsr_icon( 'check', 18 ); ?> Ask about staying through 2027&ndash;28</li>
         </ul>
-        <a href="#contact" class="btn btn-dark btn-block">Ask about Spring</a>
+        <a href="<?php echo esc_url( add_query_arg( array( 'intent' => 'tour', 'movein' => 'spring-2027' ), home_url( '/' ) ) . '#contact' ); ?>" class="btn btn-dark btn-block">Ask about Spring</a>
       </div>
       <div class="lease lease-featured">
         <span class="lease-tag">Most popular</span>
@@ -156,7 +156,7 @@ foreach ( $listings as $p ) {
           <li><?php echo utsr_icon( 'check', 18 ); ?> Pick your property before it's gone</li>
           <li><?php echo utsr_icon( 'check', 18 ); ?> Current tenants get first chance to renew</li>
         </ul>
-        <a href="#contact" class="btn btn-accent btn-block">Reserve a tour</a>
+        <a href="<?php echo esc_url( add_query_arg( array( 'intent' => 'tour', 'movein' => '2027-28' ), home_url( '/' ) ) . '#contact' ); ?>" class="btn btn-accent btn-block">Reserve a tour</a>
       </div>
       <div class="lease">
         <span class="lease-tag">Flexible</span>
@@ -166,7 +166,7 @@ foreach ( $listings as $p ) {
           <li><?php echo utsr_icon( 'check', 18 ); ?> Limited availability</li>
           <li><?php echo utsr_icon( 'check', 18 ); ?> Tell us your exact dates</li>
         </ul>
-        <a href="#contact" class="btn btn-dark btn-block">Check availability</a>
+        <a href="<?php echo esc_url( add_query_arg( array( 'intent' => 'tour', 'movein' => 'semester' ), home_url( '/' ) ) . '#contact' ); ?>" class="btn btn-dark btn-block">Check availability</a>
       </div>
     </div>
   </div>
@@ -230,7 +230,7 @@ foreach ( $listings as $p ) {
       <div class="contact-info">
         <p class="eyebrow">Tours &amp; applications</p>
         <h2>Let's find the right property</h2>
-        <p class="lede">Send the form and we'll reply within 24 hours. For the fastest answer, call or text.</p>
+        <p class="lede">Tell us a little about your group and we'll reply within 24 hours with available properties and tour times. For the fastest answer, call or text.</p>
         <ul class="contact-list">
           <li><span class="feature-ic"><?php echo utsr_icon( 'phone', 22 ); ?></span><div><b>Call or text</b><a href="tel:<?php echo esc_attr( $tel ); ?>"><?php echo esc_html( utsr_phone() ); ?></a><span>7 days a week</span></div></li>
           <li><span class="feature-ic"><?php echo utsr_icon( 'mail', 22 ); ?></span><div><b>Email</b><a href="mailto:<?php echo esc_attr( utsr_email() ); ?>"><?php echo esc_html( utsr_email() ); ?></a><span>Replies within 24 hours</span></div></li>
@@ -238,9 +238,17 @@ foreach ( $listings as $p ) {
         </ul>
       </div>
       <div class="form-card">
-        <h3>Start your application</h3>
-        <p class="form-note">Fields marked * are required.</p>
-        <?php echo do_shortcode( '[forminator_form id="70"]' ); ?>
+        <?php if ( get_theme_mod( 'utsr_form_mode', 'quick' ) === 'forminator' ) : ?>
+          <h3>Start your application</h3>
+          <p class="form-note">Fields marked * are required.</p>
+          <?php echo do_shortcode( '[forminator_form id="70"]' ); ?>
+        <?php else : ?>
+          <?php if ( ! isset( $_GET['sent'] ) ) : ?>
+            <h3>Request a tour or apply</h3>
+            <p class="form-note">Takes about 30 seconds. All fields are required unless marked optional.</p>
+          <?php endif; ?>
+          <?php utsr_lead_form(); ?>
+        <?php endif; ?>
       </div>
     </div>
   </div>

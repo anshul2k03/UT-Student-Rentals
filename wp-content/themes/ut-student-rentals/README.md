@@ -38,6 +38,7 @@ Add links to: #properties, #neighborhoods, #how, #contact — and a button-style
 ut-student-rentals/
 ├── style.css               ← Theme identification (required by WordPress)
 ├── functions.php           ← Setup, property post type, meta box, helpers (utsr_property_data)
+├── inc/leads.php           ← Quick tour/apply form, submission handler, Leads admin list
 ├── index.php               ← Homepage: hero, listings, lease options, neighborhood, how it works, FAQ, form 70
 ├── single-property.php     ← /property/<slug>/ page (gallery, details, map, tour/call/text)
 ├── header.php / footer.php ← Announcement bar, nav + mobile menu, footer, sticky phone bar
@@ -57,7 +58,11 @@ Property meta keys (saved by the Property Details box): `utsr_address`, `utsr_re
 - **Custom Post Type**: `property` with full meta box support
 - **Custom Taxonomy**: `property_type` (house / duplex)
 - **WordPress Customizer**: edit contact info without touching code
-- **Application form**: Forminator form 70 (shortcode in index.php)
+- **Contact form**: built-in quick form (inc/leads.php). Requests are emailed to the Contact email
+  (Customizer → Contact Information, sent through FluentSMTP) with Reply-To set to the student, and saved
+  under **Leads** in WP Admin even if email fails. Links can prefill it: `/?intent=tour|apply|question&property=<slug>&movein=spring-2027|2027-28|semester#contact`.
+  Spam: honeypot, 3-second minimum, 6 requests per IP per hour. Switch back to Forminator form 70 under
+  Customizer → Contact Information → Contact form.
 - **Responsive**: mobile-friendly with hamburger nav
 - **University of Toledo Branding**: navy blue (#002147) and gold (#FFC72C)
 

@@ -10,13 +10,11 @@
 <?php wp_body_open(); ?>
 <a class="skip" href="#main">Skip to content</a>
 
-<?php $utsr_avail = utsr_available_count(); if ( $utsr_avail > 0 ) : ?>
 <div class="announce">
   <span>Now leasing for Spring 2027 and the 2027&ndash;28 school year</span>
   <span class="announce-sep" aria-hidden="true">&middot;</span>
-  <a href="<?php echo esc_url( home_url( '/#properties' ) ); ?>"><?php echo (int) $utsr_avail; ?> <?php echo $utsr_avail === 1 ? 'property' : 'properties'; ?> available <?php echo utsr_icon( 'arrow', 14 ); ?></a>
+  <a href="<?php echo esc_url( home_url( '/#contact' ) ); ?>">Book a tour <?php echo utsr_icon( 'arrow', 14 ); ?></a>
 </div>
-<?php endif; ?>
 
 <header class="site-header" id="top">
   <div class="wrap header-in">
