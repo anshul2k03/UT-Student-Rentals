@@ -106,9 +106,6 @@ button{font:inherit;color:inherit}
 
 /* ---------- Filters ---------- */
 .filters{display:flex;flex-direction:column;gap:12px;align-items:flex-end}
-.search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 14px;height:48px;width:320px;max-width:100%;color:var(--muted-2);transition:border-color .2s}
-.search:focus-within{border-color:var(--ink)}
-.search input{border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--text);width:100%;height:100%}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip-btn{background:#fff;border:1px solid var(--line);border-radius:100px;padding:8px 14px;font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;gap:8px;align-items:center;transition:all .2s;white-space:nowrap}
 .chip-btn span{font-size:12px;color:var(--muted-2);font-weight:600}
@@ -344,7 +341,6 @@ body.lb-open{overflow:hidden}
   .sp-grid{grid-template-columns:1fr;gap:40px}
   .sp-side{position:static}
   .filters{align-items:stretch;width:100%}
-  .search{width:100%}
 }
 
 /* ==========================================================================
@@ -450,3 +446,21 @@ body.lb-open{overflow:hidden}
   .lead-grid{grid-template-columns:1fr}
   .seg span{font-size:13.5px;min-height:44px}
 }
+
+/* 2–3 bed: ask-us panel (no unit split is shown publicly) */
+.small-panel{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px 32px;border-radius:var(--r-lg);background:var(--ink);color:#fff;margin-bottom:24px}
+.small-panel[hidden]{display:none}
+.small-panel h3{font-family:var(--serif);font-size:24px;line-height:1.2;margin:0;color:#fff}
+.small-panel p{color:rgba(255,255,255,.75);margin:8px 0 0;max-width:58ch}
+.small-panel-cta{display:flex;gap:10px;flex-shrink:0}
+.lead-small{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:14.5px;line-height:1.45}
+.lead-small[hidden]{display:none}
+.lead-small .ic{flex-shrink:0;margin-top:1px;color:var(--accent-2)}
+@media (max-width:640px){
+  .small-panel{flex-direction:column;align-items:stretch;padding:24px}
+  .small-panel-cta .btn{flex:1}
+}
+
+/* Phones: no announcement bar (sticky header + bottom Call/Text bar are enough) */
+@media (max-width:640px){ .announce{display:none} }
+.callout[hidden]{display:none}

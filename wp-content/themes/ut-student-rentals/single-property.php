@@ -59,18 +59,7 @@ $shown = $total >= 5 ? 5 : ( $total >= 3 ? 3 : $total );
           <?php if ( $p['distance'] ) : ?><li><?php echo utsr_icon( 'walk', 22 ); ?><b><?php echo esc_html( $p['distance'] ); ?></b><span>To campus</span></li><?php endif; ?>
         </ul>
 
-        <?php if ( ! empty( $p['units'] ) ) : ?>
-          <h2 class="sp-h2">Units</h2>
-          <div class="units">
-            <?php foreach ( $p['units'] as $u => $unit ) : ?>
-              <div class="unit">
-                <p class="unit-label"><?php echo esc_html( $unit['label'] ); ?></p>
-                <p class="unit-spec"><?php echo esc_html( $unit['beds'] ); ?> bed &middot; <?php echo esc_html( $unit['baths'] ); ?> bath</p>
-                <?php if ( $unit['rooms'] ) : ?><p class="unit-rooms"><?php echo esc_html( $unit['rooms'] ); ?></p><?php endif; ?>
-              </div>
-            <?php endforeach; ?>
-          </div>
-        <?php endif; ?>
+        <?php /* Unit split (upper/lower) is kept in WP Admin only and never shown publicly. */ ?>
 
         <?php if ( trim( wp_strip_all_tags( $desc ) ) !== '' ) : ?>
           <h2 class="sp-h2">About this property</h2>

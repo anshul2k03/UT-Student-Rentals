@@ -84,6 +84,7 @@ add_action( 'manage_utsr_lead_posts_custom_column', 'utsr_lead_column', 10, 2 );
 function utsr_lead_form() {
     $pre_prop   = isset( $_GET['property'] ) ? sanitize_title( wp_unslash( $_GET['property'] ) ) : '';
     $pre_movein = isset( $_GET['movein'] )   ? sanitize_key( wp_unslash( $_GET['movein'] ) )     : '';
+    $pre_group  = isset( $_GET['group'] )    ? sanitize_key( wp_unslash( $_GET['group'] ) )      : '';
     $pre_intent = isset( $_GET['intent'] )   ? sanitize_key( wp_unslash( $_GET['intent'] ) )     : 'tour';
     if ( ! isset( utsr_lead_choices( 'intent' )[ $pre_intent ] ) ) $pre_intent = 'tour';
 
@@ -150,7 +151,7 @@ function utsr_lead_form() {
           <select name="group">
             <option value="">Select</option>
             <?php foreach ( utsr_lead_choices( 'group' ) as $v => $label ) : ?>
-              <option value="<?php echo esc_attr( $v ); ?>"><?php echo esc_html( $label ); ?></option>
+              <option value="<?php echo esc_attr( $v ); ?>" <?php selected( $pre_group, (string) $v ); ?>><?php echo esc_html( $label ); ?></option>
             <?php endforeach; ?>
           </select>
         </label>
@@ -163,6 +164,9 @@ function utsr_lead_form() {
             <?php endforeach; ?>
           </select>
         </label>
+        <p class="lead-small fld-full" data-lead-small <?php echo in_array( $pre_group, array( '1', '2', '3' ), true ) ? '' : 'hidden'; ?>>
+          <?php echo utsr_icon( 'users', 18 ); ?> We have options for smaller groups that aren&#8217;t listed online. We&#8217;ll send them to you.
+        </p>
         <label class="fld fld-full">
           <span>Anything else? <em>Optional</em></span>
           <textarea name="message" rows="3" maxlength="1000" placeholder="Best times for a tour, questions about the property, roommates you still need..."></textarea>

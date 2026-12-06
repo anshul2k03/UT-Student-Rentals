@@ -34,33 +34,33 @@
 
   /* ── Listing filters (homepage) ──────────────────────── */
   var cards = document.querySelectorAll("#cards .card");
-  var search = document.getElementById("home-search");
   var chips = document.querySelectorAll("#size-chips .chip-btn");
   var empty = document.getElementById("cards-empty");
-  var size = "";
+  var smallPanel = document.getElementById("small-panel");
 
-  function applyFilters() {
-    var q = search ? search.value.trim().toLowerCase() : "";
+  function setSize(s) {
     var shown = 0;
+    chips.forEach(function (b) {
+      var on = b.getAttribute("data-size") === s;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     cards.forEach(function (c) {
-      var ok = (!size || c.getAttribute("data-size") === size) &&
-               (!q || (c.getAttribute("data-search") || "").indexOf(q) !== -1);
+      var ok = !s || c.getAttribute("data-size") === s;
       c.hidden = !ok;
       if (ok) shown++;
     });
-    if (empty) empty.hidden = shown !== 0;
-  }
-  function setSize(s) {
-    size = s;
-    chips.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-size") === s); });
-    applyFilters();
+    // 2–3 bed: show the "ask us" panel instead of an empty grid.
+    if (smallPanel) smallPanel.hidden = s !== "small";
+    var callout = document.getElementById("props-callout");
+    if (callout) callout.hidden = s === "small";
+    if (empty) empty.hidden = shown !== 0 || s === "small";
   }
   chips.forEach(function (b) {
     b.addEventListener("click", function () { setSize(b.getAttribute("data-size")); });
   });
-  if (search) search.addEventListener("input", applyFilters);
   var clear = document.getElementById("clear-filters");
-  if (clear) clear.addEventListener("click", function () { if (search) search.value = ""; setSize(""); });
+  if (clear) clear.addEventListener("click", function () { setSize(""); });
 
   /* ── Photo lightbox (property page) ──────────────────── */
   var gallery = document.querySelector("[data-gallery]");
@@ -124,12 +124,17 @@
     }
     // Prefill from links like /?intent=apply&property=slug#contact (also covers cached pages).
     var qs = new URLSearchParams(location.search);
-    ["property", "movein"].forEach(function (n) {
+    ["property", "movein", "group"].forEach(function (n) {
       var v = qs.get(n), el = lead.elements[n];
       if (v && el && el.querySelector('option[value="' + v.replace(/[^a-z0-9-]/gi, "") + '"]')) el.value = v;
     });
     var it = qs.get("intent");
     if (it) lead.querySelectorAll('input[name="intent"]').forEach(function (r) { r.checked = r.value === it; });
+
+    // Groups of 1–3: explain that smaller options exist but aren't listed.
+    var smallNote = lead.querySelector("[data-lead-small]"), groupSel = lead.elements.group;
+    var syncSmall = function () { if (smallNote) smallNote.hidden = ["1", "2", "3"].indexOf(groupSel.value) === -1; };
+    if (groupSel) { groupSel.addEventListener("change", syncSmall); syncSmall(); }
 
     var checks = {
       name: function (v) { return v.trim().length >= 2 || "Please enter your name."; },

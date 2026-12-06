@@ -48,17 +48,23 @@ foreach ( $listings as $p ) {
         <p class="lede">Your group gets the whole place, not a room in a complex. Tap a property for photos, details and a map.</p>
       </div>
       <div class="filters" role="group" aria-label="Filter properties">
-        <label class="search">
-          <span class="sr-only">Search by street</span>
-          <?php echo utsr_icon( 'pin', 18 ); ?>
-          <input type="search" id="home-search" placeholder="Search by street" autocomplete="off">
-        </label>
         <div class="chips" id="size-chips">
-          <button type="button" class="chip-btn is-active" data-size="">All <span><?php echo count( $listings ); ?></span></button>
-          <?php if ( $sizes['small'] ) : ?><button type="button" class="chip-btn" data-size="small">2&ndash;3 bed <span><?php echo (int) $sizes['small']; ?></span></button><?php endif; ?>
-          <?php if ( $sizes['medium'] ) : ?><button type="button" class="chip-btn" data-size="medium">4&ndash;5 bed <span><?php echo (int) $sizes['medium']; ?></span></button><?php endif; ?>
-          <?php if ( $sizes['large'] ) : ?><button type="button" class="chip-btn" data-size="large">6&ndash;7 bed <span><?php echo (int) $sizes['large']; ?></span></button><?php endif; ?>
+          <button type="button" class="chip-btn is-active" data-size="">All</button>
+          <button type="button" class="chip-btn" data-size="small" aria-controls="small-panel">2&ndash;3 bed</button>
+          <?php if ( $sizes['medium'] ) : ?><button type="button" class="chip-btn" data-size="medium">4&ndash;5 bed</button><?php endif; ?>
+          <?php if ( $sizes['large'] ) : ?><button type="button" class="chip-btn" data-size="large">6&ndash;7 bed</button><?php endif; ?>
         </div>
+      </div>
+    </div>
+
+    <div class="small-panel" id="small-panel" hidden>
+      <div>
+        <h3>Smaller group? We have 2 and 3 bedroom options.</h3>
+        <p>They aren't listed online. Tell us about your group and we'll send you what's open and set up a tour.</p>
+      </div>
+      <div class="small-panel-cta">
+        <a class="btn btn-accent" href="<?php echo esc_url( add_query_arg( array( 'intent' => 'tour', 'group' => '2' ), home_url( '/' ) ) . '#contact' ); ?>">Group of 2</a>
+        <a class="btn btn-accent" href="<?php echo esc_url( add_query_arg( array( 'intent' => 'tour', 'group' => '3' ), home_url( '/' ) ) . '#contact' ); ?>">Group of 3</a>
       </div>
     </div>
 
@@ -70,8 +76,7 @@ foreach ( $listings as $p ) {
         $size = utsr_size_group( $d['beds'] );
       ?>
       <a class="card" href="<?php echo esc_url( $d['link'] ); ?>"
-         data-size="<?php echo esc_attr( $size ); ?>"
-         data-search="<?php echo esc_attr( strtolower( $d['title'] . ' ' . $d['address'] ) ); ?>">
+         data-size="<?php echo esc_attr( $size ); ?>">
         <div class="card-media">
           <?php if ( $img ) : ?>
             <img src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( $d['title'] ); ?>" loading="lazy">
@@ -96,12 +101,12 @@ foreach ( $listings as $p ) {
       </a>
       <?php endforeach; ?>
     </div>
-    <p class="cards-empty" id="cards-empty" hidden>No properties match that search. <button type="button" class="link-btn" id="clear-filters">Show all properties</button></p>
+    <p class="cards-empty" id="cards-empty" hidden>No properties of that size are listed right now. <button type="button" class="link-btn" id="clear-filters">Show all properties</button></p>
     <?php else : ?>
       <p class="cards-empty">New listings are on the way. <a href="#contact">Tell us what you're looking for</a> and we'll reach out first.</p>
     <?php endif; ?>
 
-    <div class="callout">
+    <div class="callout" id="props-callout">
       <div>
         <h3>Need a smaller place, a semester lease, or roommates?</h3>
         <p>Tell us your group size, budget and move-in month. We'll match you with what fits, including properties that open up later.</p>
