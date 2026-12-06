@@ -86,20 +86,31 @@ $shown = $total >= 5 ? 5 : ( $total >= 3 ? 3 : $total );
 
       <aside class="sp-side">
         <div class="book">
-          <?php if ( $has_price ) : ?>
-            <p class="book-price"><?php echo esc_html( $p['rent'] ); ?></p>
-          <?php else : ?>
-            <p class="book-price book-price-ask">Ask for current pricing</p>
-          <?php endif; ?>
-          <p class="book-avail"><?php echo utsr_icon( 'calendar', 16 ); ?> <?php echo esc_html( $badge ); ?></p>
           <?php $slug = get_post_field( 'post_name', get_the_ID() ); ?>
-          <a class="btn btn-accent btn-block btn-lg" href="<?php echo esc_url( add_query_arg( array( 'intent' => 'tour', 'property' => $slug ), home_url( '/' ) ) . '#contact' ); ?>">Book a tour</a>
-          <div class="book-row">
-            <a class="btn btn-line" href="tel:<?php echo esc_attr( $tel ); ?>"><?php echo utsr_icon( 'phone', 18 ); ?> Call</a>
-            <a class="btn btn-line" href="sms:<?php echo esc_attr( $tel ); ?>"><?php echo utsr_icon( 'message', 18 ); ?> Text</a>
-          </div>
-          <a class="book-apply" href="<?php echo esc_url( add_query_arg( array( 'intent' => 'apply', 'property' => $slug ), home_url( '/' ) ) . '#contact' ); ?>">Ready to apply? Start here <?php echo utsr_icon( 'arrow', 14 ); ?></a>
-          <p class="book-note"><?php echo utsr_icon( 'video', 16 ); ?> Not in Toledo? Ask for a video walkthrough.</p>
+          <?php if ( $p['status'] === 'rented' ) : ?>
+            <p class="book-price book-price-ask">This property is leased</p>
+            <p class="book-leased">Tell us your group size and we'll show you what's open.</p>
+            <a class="btn btn-accent btn-block btn-lg" href="<?php echo esc_url( home_url( '/#properties' ) ); ?>">See available properties</a>
+            <div class="book-row">
+              <a class="btn btn-line" href="tel:<?php echo esc_attr( $tel ); ?>"><?php echo utsr_icon( 'phone', 18 ); ?> Call</a>
+              <a class="btn btn-line" href="sms:<?php echo esc_attr( $tel ); ?>"><?php echo utsr_icon( 'message', 18 ); ?> Text</a>
+            </div>
+            <a class="book-apply" href="<?php echo esc_url( add_query_arg( array( 'intent' => 'question' ), home_url( '/' ) ) . '#contact' ); ?>">Ask about similar properties <?php echo utsr_icon( 'arrow', 14 ); ?></a>
+          <?php else : ?>
+            <?php if ( $has_price ) : ?>
+              <p class="book-price"><?php echo esc_html( $p['rent'] ); ?></p>
+            <?php else : ?>
+              <p class="book-price book-price-ask">Ask for current pricing</p>
+            <?php endif; ?>
+            <p class="book-avail"><?php echo utsr_icon( 'calendar', 16 ); ?> <?php echo esc_html( $badge ); ?></p>
+            <a class="btn btn-accent btn-block btn-lg" href="<?php echo esc_url( add_query_arg( array( 'intent' => 'tour', 'property' => $slug ), home_url( '/' ) ) . '#contact' ); ?>">Book a tour</a>
+            <div class="book-row">
+              <a class="btn btn-line" href="tel:<?php echo esc_attr( $tel ); ?>"><?php echo utsr_icon( 'phone', 18 ); ?> Call</a>
+              <a class="btn btn-line" href="sms:<?php echo esc_attr( $tel ); ?>"><?php echo utsr_icon( 'message', 18 ); ?> Text</a>
+            </div>
+            <a class="book-apply" href="<?php echo esc_url( add_query_arg( array( 'intent' => 'apply', 'property' => $slug ), home_url( '/' ) ) . '#contact' ); ?>">Ready to apply? Start here <?php echo utsr_icon( 'arrow', 14 ); ?></a>
+            <p class="book-note"><?php echo utsr_icon( 'video', 16 ); ?> Not in Toledo? Ask for a video walkthrough.</p>
+          <?php endif; ?>
         </div>
       </aside>
     </div>

@@ -158,9 +158,49 @@
       var first = null;
       Object.keys(checks).forEach(function (n) { var i = lead.elements[n]; if (!test(i) && !first) first = i; });
       if (first) { e.preventDefault(); first.focus(); return; }
+      try {
+        var it2 = lead.querySelector('input[name="intent"]:checked');
+        sessionStorage.setItem("utsr_lead", JSON.stringify({
+          intent: it2 ? it2.value : "", property: lead.elements.property.value || "not_sure",
+          group_size: lead.elements.group.value || "", move_in: lead.elements.movein.value || ""
+        }));
+      } catch (err) {}
       var b = lead.querySelector(".lead-submit");
       b.disabled = true; b.textContent = "Sending...";
     });
+  }
+
+  /* ── Analytics events (only if Google Analytics is loaded) ── */
+  var track = function (name, params) { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); };
+  var where = function (el) {
+    if (el.closest(".mbar")) return "mobile_bar";
+    if (el.closest(".site-header")) return "header";
+    if (el.closest(".announce")) return "top_bar";
+    if (el.closest(".book")) return "property_page";
+    if (el.closest(".site-footer, footer")) return "footer";
+    var sec = el.closest("section[id]");
+    return sec ? sec.id : "page";
+  };
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a, button");
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (href.indexOf("tel:") === 0) track("call_click", { location: where(a) });
+    else if (href.indexOf("sms:") === 0) track("text_click", { location: where(a) });
+    else if (href.indexOf("mailto:") === 0) track("email_click", { location: where(a) });
+    else if (/book a tour|reserve a tour/i.test(a.textContent)) track("book_tour_click", { location: where(a) });
+    if (a.matches("#size-chips .chip-btn")) track("filter_size", { size: a.getAttribute("data-size") || "all" });
+    if (a.closest("#small-panel")) track("small_group_click", { group_size: (a.textContent.match(/\d/) || [""])[0] });
+  });
+  if (lead) {
+    var started = false;
+    lead.addEventListener("input", function () { if (!started) { started = true; track("form_start"); } });
+  }
+  // Lead confirmed: the thank-you panel is showing after a redirect.
+  if (document.querySelector(".lead-done")) {
+    var info = {};
+    try { info = JSON.parse(sessionStorage.getItem("utsr_lead") || "{}"); sessionStorage.removeItem("utsr_lead"); } catch (err) {}
+    if (info.intent) track("generate_lead", info);
   }
 
   /* ── Close the menu on Escape ────────────────────────── */

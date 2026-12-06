@@ -18,8 +18,8 @@ add_action( 'after_setup_theme', 'utsr_setup' );
 // ── ENQUEUE ───────────────────────────────────────────────
 function utsr_enqueue() {
     wp_enqueue_style( 'google-fonts', 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap', array(), null );
-    wp_enqueue_style( 'utsr-style', get_template_directory_uri() . '/assets/css/main.css', array(), '2.7' );
-    wp_enqueue_script( 'utsr-script', get_template_directory_uri() . '/assets/js/main.js', array(), '2.7', true );
+    wp_enqueue_style( 'utsr-style', get_template_directory_uri() . '/assets/css/main.css', array(), '2.7.1' );
+    wp_enqueue_script( 'utsr-script', get_template_directory_uri() . '/assets/js/main.js', array(), '2.7.1', true );
 }
 add_action( 'wp_enqueue_scripts', 'utsr_enqueue' );
 
@@ -144,6 +144,7 @@ function utsr_save_meta( $post_id ) {
 add_action( 'save_post_property', 'utsr_save_meta' );
 
 require_once get_template_directory() . '/inc/leads.php';
+require_once get_template_directory() . '/inc/analytics.php';
 
 // ── CUSTOMIZER ────────────────────────────────────────────
 function utsr_customizer( $wp_customize ) {
@@ -309,9 +310,23 @@ function utsr_is_listing( $id ) {
     return (bool) preg_match( '/^\d+\s+\S/', $addr );
 }
 
+/** Public listings: real properties that are not rented. Rented ones stay published but are hidden. */
 function utsr_listings() {
-    return array_values( array_filter( utsr_get_properties(), function ( $p ) { return utsr_is_listing( $p->ID ); } ) );
+    return array_values( array_filter( utsr_get_properties(), function ( $p ) {
+        return utsr_is_listing( $p->ID ) && get_post_meta( $p->ID, 'utsr_status', true ) !== 'rented';
+    } ) );
 }
+
+/** Rented property pages: keep the URL working for old links, but keep them out of Google. */
+function utsr_is_rented_page() {
+    return is_singular( 'property' ) && get_post_meta( get_queried_object_id(), 'utsr_status', true ) === 'rented';
+}
+add_filter( 'wp_robots', function ( $r ) { if ( utsr_is_rented_page() ) { $r['noindex'] = true; $r['follow'] = true; } return $r; } );
+add_filter( 'wpseo_robots', function ( $r ) { return utsr_is_rented_page() ? 'noindex, follow' : $r; } );
+add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', function ( $ids ) {
+    foreach ( get_posts( array( 'post_type' => 'property', 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => 'utsr_status', 'meta_value' => 'rented' ) ) as $id ) $ids[] = $id;
+    return $ids;
+} );
 
 function utsr_available_count() {
     $n = 0;

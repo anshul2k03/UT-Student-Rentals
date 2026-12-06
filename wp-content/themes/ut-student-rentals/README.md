@@ -39,6 +39,7 @@ ut-student-rentals/
 ├── style.css               ← Theme identification (required by WordPress)
 ├── functions.php           ← Setup, property post type, meta box, helpers (utsr_property_data)
 ├── inc/leads.php           ← Quick tour/apply form, submission handler, Leads admin list
+├── inc/analytics.php       ← Google Analytics 4 (ID in Customizer → Analytics); events listed in the file
 ├── index.php               ← Homepage: hero, listings, lease options, neighborhood, how it works, FAQ, form 70
 ├── single-property.php     ← /property/<slug>/ page (gallery, details, map, tour/call/text)
 ├── header.php / footer.php ← Announcement bar, nav + mobile menu, footer, sticky phone bar

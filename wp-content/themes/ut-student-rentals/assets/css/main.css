@@ -464,3 +464,7 @@ body.lb-open{overflow:hidden}
 /* Phones: no announcement bar (sticky header + bottom Call/Text bar are enough) */
 @media (max-width:640px){ .announce{display:none} }
 .callout[hidden]{display:none}
+.book-leased{color:var(--muted);font-size:15px;margin:6px 0 18px}
+/* Logged-in admin bar: keep the sticky header below it */
+@media (min-width:601px){ .admin-bar .site-header{top:32px} }
+@media (min-width:601px) and (max-width:782px){ .admin-bar .site-header{top:46px} }
