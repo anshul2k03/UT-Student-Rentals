@@ -151,7 +151,7 @@ foreach ( $listings as $p ) {
           <li><?php echo utsr_icon( 'check', 18 ); ?> Properties ready for January move-in</li>
           <li><?php echo utsr_icon( 'check', 18 ); ?> Ask about staying through 2027&ndash;28</li>
         </ul>
-        <a href="<?php echo esc_url( add_query_arg( array( 'intent' => 'tour', 'movein' => 'spring-2027' ), home_url( '/' ) ) . '#contact' ); ?>" class="btn btn-dark btn-block">Ask about Spring</a>
+        <a href="<?php echo esc_url( add_query_arg( array( 'intent' => 'tour', 'movein' => '2027-01' ), home_url( '/' ) ) . '#contact' ); ?>" class="btn btn-dark btn-block">Ask about Spring</a>
       </div>
       <div class="lease lease-featured">
         <span class="lease-tag">Most popular</span>
@@ -161,7 +161,7 @@ foreach ( $listings as $p ) {
           <li><?php echo utsr_icon( 'check', 18 ); ?> Pick your property before it's gone</li>
           <li><?php echo utsr_icon( 'check', 18 ); ?> Current tenants get first chance to renew</li>
         </ul>
-        <a href="<?php echo esc_url( add_query_arg( array( 'intent' => 'tour', 'movein' => '2027-28' ), home_url( '/' ) ) . '#contact' ); ?>" class="btn btn-accent btn-block">Reserve a tour</a>
+        <a href="<?php echo esc_url( add_query_arg( array( 'intent' => 'tour', 'movein' => '2027-08', 'lease' => 'full' ), home_url( '/' ) ) . '#contact' ); ?>" class="btn btn-accent btn-block">Reserve a tour</a>
       </div>
       <div class="lease">
         <span class="lease-tag">Flexible</span>
@@ -171,7 +171,7 @@ foreach ( $listings as $p ) {
           <li><?php echo utsr_icon( 'check', 18 ); ?> Limited availability</li>
           <li><?php echo utsr_icon( 'check', 18 ); ?> Tell us your exact dates</li>
         </ul>
-        <a href="<?php echo esc_url( add_query_arg( array( 'intent' => 'tour', 'movein' => 'semester' ), home_url( '/' ) ) . '#contact' ); ?>" class="btn btn-dark btn-block">Check availability</a>
+        <a href="<?php echo esc_url( add_query_arg( array( 'intent' => 'tour', 'lease' => 'semester' ), home_url( '/' ) ) . '#contact' ); ?>" class="btn btn-dark btn-block">Check availability</a>
       </div>
     </div>
   </div>
@@ -250,7 +250,7 @@ foreach ( $listings as $p ) {
         <?php else : ?>
           <?php if ( ! isset( $_GET['sent'] ) ) : ?>
             <h3>Request a tour or apply</h3>
-            <p class="form-note">Takes about 30 seconds. All fields are required unless marked optional.</p>
+            <p class="form-note">Takes about 30 seconds. Only name, phone and email are required.</p>
           <?php endif; ?>
           <?php utsr_lead_form(); ?>
         <?php endif; ?>

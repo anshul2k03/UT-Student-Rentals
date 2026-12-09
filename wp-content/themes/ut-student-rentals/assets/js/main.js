@@ -124,17 +124,38 @@
     }
     // Prefill from links like /?intent=apply&property=slug#contact (also covers cached pages).
     var qs = new URLSearchParams(location.search);
-    ["property", "movein", "group"].forEach(function (n) {
+    var legacy = { "spring-2027": ["2027-01", ""], "2027-28": ["2027-08", "full"], "semester": ["", "semester"] };
+    if (legacy[qs.get("movein")]) { var lg = legacy[qs.get("movein")]; qs.set("movein", lg[0]); if (lg[1] && !qs.get("lease")) qs.set("lease", lg[1]); }
+    ["property", "movein", "group", "lease"].forEach(function (n) {
       var v = qs.get(n), el = lead.elements[n];
       if (v && el && el.querySelector('option[value="' + v.replace(/[^a-z0-9-]/gi, "") + '"]')) el.value = v;
     });
     var it = qs.get("intent");
     if (it) lead.querySelectorAll('input[name="intent"]').forEach(function (r) { r.checked = r.value === it; });
 
-    // Groups of 1–3: explain that smaller options exist but aren't listed.
+    // Each request type shows only its own fields (Book a tour / Apply / Question).
+    var btnText = {}, msgText = {};
+    try { btnText = JSON.parse(lead.getAttribute("data-btn")) || {}; msgText = JSON.parse(lead.getAttribute("data-msg")) || {}; } catch (err) {}
+    var intentNow = function () { var r = lead.querySelector('input[name="intent"]:checked'); return r ? r.value : "tour"; };
     var smallNote = lead.querySelector("[data-lead-small]"), groupSel = lead.elements.group;
-    var syncSmall = function () { if (smallNote) smallNote.hidden = ["1", "2", "3"].indexOf(groupSel.value) === -1; };
-    if (groupSel) { groupSel.addEventListener("change", syncSmall); syncSmall(); }
+    var syncSmall = function () {
+      if (smallNote) smallNote.hidden = intentNow() === "question" || ["1", "2", "3"].indexOf(groupSel.value) === -1;
+    };
+    var syncIntent = function () {
+      var it = intentNow();
+      lead.querySelectorAll("[data-for]").forEach(function (el) {
+        var on = el.getAttribute("data-for").split(" ").indexOf(it) !== -1;
+        el.hidden = !on;
+        el.querySelectorAll("input, select, textarea").forEach(function (f) { f.disabled = !on; });
+      });
+      var sub = lead.querySelector(".lead-submit"), ta = lead.elements.message, lab = lead.querySelector("[data-msg-label]");
+      if (btnText[it] && sub) sub.textContent = btnText[it];
+      if (msgText[it] && ta && lab) { lab.innerHTML = msgText[it][0]; ta.placeholder = msgText[it][1]; }
+      if (ta) { ta.required = it === "question"; if (it !== "question") setBad(ta, ""); }
+      syncSmall();
+    };
+    lead.querySelectorAll('input[name="intent"]').forEach(function (r) { r.addEventListener("change", syncIntent); });
+    if (groupSel) groupSel.addEventListener("change", syncSmall);
 
     var checks = {
       name: function (v) { return v.trim().length >= 2 || "Please enter your name."; },
@@ -148,7 +169,9 @@
       if (msg && !m) { m = document.createElement("span"); m.className = "fld-msg"; m.id = "msg-" + input.name; fld.appendChild(m); input.setAttribute("aria-describedby", m.id); }
       if (m) { m.textContent = msg || ""; if (!msg) m.remove(); }
     };
+    checks.message = function (v) { return intentNow() !== "question" || v.trim().length >= 2 || "Please type your question."; };
     var test = function (input) { var r = checks[input.name](input.value); setBad(input, r === true ? "" : r); return r === true; };
+    syncIntent();
     Object.keys(checks).forEach(function (n) {
       var i = lead.elements[n];
       i.addEventListener("blur", function () { if (i.value) test(i); });
@@ -162,7 +185,8 @@
         var it2 = lead.querySelector('input[name="intent"]:checked');
         sessionStorage.setItem("utsr_lead", JSON.stringify({
           intent: it2 ? it2.value : "", property: lead.elements.property.value || "not_sure",
-          group_size: lead.elements.group.value || "", move_in: lead.elements.movein.value || ""
+          group_size: lead.elements.group.value || "", move_in: lead.elements.movein.value || "",
+          lease: lead.elements.lease.value || "", school_year: lead.elements.year.value || ""
         }));
       } catch (err) {}
       var b = lead.querySelector(".lead-submit");
