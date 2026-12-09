@@ -42,7 +42,7 @@
 
     <div class="footer-legal">
       <p>&copy; <?php echo esc_html( date( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?>. An independent, privately owned landlord. Not affiliated with, endorsed by, or connected to the University of Toledo.</p>
-      <p class="eho"><?php echo utsr_icon( 'home', 16 ); ?> Equal Housing Opportunity</p>
+      <p class="eho"><?php echo utsr_icon( 'home', 16 ); ?> Equal Housing Opportunity<?php if ( get_privacy_policy_url() ) : ?> <span aria-hidden="true">&middot;</span> <a href="<?php echo esc_url( get_privacy_policy_url() ); ?>">Privacy Policy</a><?php endif; ?></p>
     </div>
   </div>
 </footer>

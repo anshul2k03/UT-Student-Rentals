@@ -468,3 +468,12 @@ body.lb-open{overflow:hidden}
 /* Logged-in admin bar: keep the sticky header below it */
 @media (min-width:601px){ .admin-bar .site-header{top:32px} }
 @media (min-width:601px) and (max-width:782px){ .admin-bar .site-header{top:46px} }
+/* Ordinary pages and 404 */
+.page-main{padding:72px 0 96px;min-height:50vh}
+.page-main .center{text-align:center}
+.page-title{font-family:var(--serif);font-weight:600;font-size:clamp(34px,5vw,48px);line-height:1.1;color:var(--ink);margin:0 0 24px}
+.page-body h2{font-family:var(--serif);font-size:24px;color:var(--ink);margin:36px 0 10px}
+.page-body h3{font-size:18px;color:var(--ink);margin:24px 0 8px}
+.page-body ul{list-style:disc;padding-left:22px;margin:10px 0}
+.page-body li+li{margin-top:6px}
+.page-body a,.lead-fine a,.eho a{color:inherit;text-decoration:underline}

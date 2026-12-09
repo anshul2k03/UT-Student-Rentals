@@ -174,7 +174,7 @@ function utsr_lead_form() {
       </div>
 
       <button type="submit" class="btn btn-accent btn-lg btn-block lead-submit">Send request</button>
-      <p class="lead-fine">We reply within 24 hours. Your details are only used to answer your request.</p>
+      <p class="lead-fine">We reply within 24 hours. Your details are only used to answer your request.<?php if ( get_privacy_policy_url() ) : ?> <a href="<?php echo esc_url( get_privacy_policy_url() ); ?>">Privacy Policy</a><?php endif; ?></p>
     </form>
     <?php
 }
