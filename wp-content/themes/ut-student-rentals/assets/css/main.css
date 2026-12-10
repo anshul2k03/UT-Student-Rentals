@@ -499,3 +499,5 @@ body.lb-open{overflow:hidden}
 .card-link{white-space:nowrap;flex-shrink:0}
 .card-foot .price{min-width:0}
 .card-foot:has(.price-per){align-items:flex-end}
+.approx{font-weight:500;margin-right:2px;opacity:.75}
+.price sup,.book-price sup{font-size:.55em;vertical-align:super;line-height:0;margin-left:1px;color:var(--accent-2)}
