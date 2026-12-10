@@ -152,7 +152,7 @@ function utsr_customizer( $wp_customize ) {
     // Contact Info
     $wp_customize->add_section( 'utsr_contact', array( 'title' => 'Contact Information', 'priority' => 30 ) );
     $contact = array(
-        'utsr_phone'   => array( 'label' => 'Phone Number',  'default' => '(419) 290-5423' ),
+        'utsr_phone'   => array( 'label' => 'Phone Number',  'default' => '(419) 210-5005' ),
         'utsr_email'   => array( 'label' => 'Email Address', 'default' => 'leasing@utstudentrentals.com' ),
         'utsr_area'    => array( 'label' => 'Area Served',   'default' => 'Walking distance from the University of Toledo, Toledo, OH' ),
     );
@@ -183,7 +183,7 @@ function utsr_customizer( $wp_customize ) {
 add_action( 'customize_register', 'utsr_customizer' );
 
 // ── HELPERS ───────────────────────────────────────────────
-function utsr_phone()   { return get_theme_mod( 'utsr_phone', '(419) 290-5423' ); }
+function utsr_phone()   { return get_theme_mod( 'utsr_phone', '(419) 210-5005' ); }
 function utsr_email()   { return get_theme_mod( 'utsr_email', 'leasing@utstudentrentals.com' ); }
 function utsr_area()    { return get_theme_mod( 'utsr_area',  'Walking distance from the University of Toledo, Toledo, OH' ); }
 
