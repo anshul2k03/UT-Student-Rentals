@@ -97,8 +97,9 @@ $shown = $total >= 5 ? 5 : ( $total >= 3 ? 3 : $total );
             </div>
             <a class="book-apply" href="<?php echo esc_url( add_query_arg( array( 'intent' => 'question' ), home_url( '/' ) ) . '#contact' ); ?>">Ask about similar properties <?php echo utsr_icon( 'arrow', 14 ); ?></a>
           <?php else : ?>
-            <?php if ( $has_price ) : ?>
-              <p class="book-price"><?php echo esc_html( $p['rent'] ); ?></p>
+            <?php $pr = utsr_price( $p['rent'], $p['beds'] ); if ( $pr ) : ?>
+              <p class="book-price"><?php echo esc_html( $pr['total'] ); ?><small> / month</small></p>
+              <p class="book-price-sub">Group lease for the whole property<?php echo $p['beds'] ? ' (' . esc_html( $p['beds'] ) . ' bedrooms)' : ''; ?>.<?php if ( $pr['per'] ) : ?> Works out to about <?php echo esc_html( $pr['per'] ); ?> per bedroom.<?php endif; ?> Tenants pay utilities.</p>
             <?php else : ?>
               <p class="book-price book-price-ask">Ask for current pricing</p>
             <?php endif; ?>

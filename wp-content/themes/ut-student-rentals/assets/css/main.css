@@ -491,3 +491,11 @@ body.lb-open{overflow:hidden}
 .pills input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
 .pills input:focus-visible+span{outline:2px solid var(--accent-2);outline-offset:2px}
 .fld.is-bad textarea{border-color:#c0392b;box-shadow:0 0 0 3px rgba(192,57,43,.1)}
+.price b{font-weight:700;font-size:19px}
+.price small{font-size:14px;font-weight:500;color:var(--muted)}
+.price-per{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
+.book-price small{font-family:var(--sans);font-size:16px;color:var(--muted)}
+.book-price-sub{font-size:14.5px;color:var(--muted);line-height:1.5;margin:8px 0 2px}
+.card-link{white-space:nowrap;flex-shrink:0}
+.card-foot .price{min-width:0}
+.card-foot:has(.price-per){align-items:flex-end}

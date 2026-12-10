@@ -94,7 +94,11 @@ foreach ( $listings as $p ) {
             <?php if ( $d['distance'] ) : ?><li><?php echo utsr_icon( 'walk', 18 ); ?> <?php echo esc_html( $d['distance'] ); ?></li><?php endif; ?>
           </ul>
           <div class="card-foot">
-            <span class="price<?php echo utsr_has_price( $d['rent'] ) ? '' : ' price-ask'; ?>"><?php echo esc_html( utsr_has_price( $d['rent'] ) ? $d['rent'] : 'Ask for pricing' ); ?></span>
+            <?php $pr = utsr_price( $d['rent'], $d['beds'] ); if ( $pr ) : ?>
+              <span class="price"><b><?php echo esc_html( $pr['total'] ); ?></b><small> / month</small><?php if ( $pr['per'] ) : ?><span class="price-per">About <?php echo esc_html( $pr['per'] ); ?> per bedroom &middot; plus utilities</span><?php endif; ?></span>
+            <?php else : ?>
+              <span class="price price-ask">Ask for pricing</span>
+            <?php endif; ?>
             <span class="card-link">View property <?php echo utsr_icon( 'arrow', 16 ); ?></span>
           </div>
         </div>

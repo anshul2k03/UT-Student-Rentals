@@ -337,6 +337,22 @@ function utsr_available_count() {
     return $n;
 }
 
+/**
+ * Group-lease pricing from the Rent field. Enter the monthly total ("1600" or "$1,600/month").
+ * Returns array( 'total' => '$1,600', 'per' => '$400' ) or null when no amount is entered.
+ * 'per' is only a comparison figure: the group signs one lease for the total.
+ */
+function utsr_price( $rent, $beds ) {
+    if ( ! preg_match( '/\d[\d,]*(\.\d+)?/', (string) $rent, $m ) ) return null;
+    $total = (float) str_replace( ',', '', $m[0] );
+    if ( $total <= 0 ) return null;
+    $beds = (int) $beds;
+    return array(
+        'total' => '$' . number_format( $total ),
+        'per'   => $beds > 0 ? '$' . number_format( round( $total / $beds ) ) : '',
+    );
+}
+
 /** True when the rent field holds a number ("$2,250/month"), not "Contact for pricing". */
 function utsr_has_price( $rent ) {
     return (bool) preg_match( '/\d/', (string) $rent );
