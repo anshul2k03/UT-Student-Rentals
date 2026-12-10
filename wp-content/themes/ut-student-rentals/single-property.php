@@ -99,7 +99,7 @@ $shown = $total >= 5 ? 5 : ( $total >= 3 ? 3 : $total );
           <?php else : ?>
             <?php $pr = utsr_price( $p['rent'], $p['beds'], $p['rent_bed'] ); if ( $pr ) : ?>
               <p class="book-price"><?php echo esc_html( $pr['per'] ); ?><small> / bedroom / month</small></p>
-              <p class="book-price-sub">Group lease: <b><?php echo esc_html( $pr['total'] ); ?>/month</b> for the whole property<?php echo $p['beds'] ? ' (' . esc_html( $p['beds'] ) . ' bedrooms)' : ''; ?>. Tenants pay utilities.</p>
+              <p class="book-price-sub">Group lease: <b><?php echo esc_html( $pr['total'] ); ?>/month</b> for a group of <?php echo (int) $p['beds']; ?> students renting the whole property. Tenants pay utilities.</p>
             <?php else : ?>
               <p class="book-price book-price-ask">Ask for current pricing</p>
             <?php endif; ?>
