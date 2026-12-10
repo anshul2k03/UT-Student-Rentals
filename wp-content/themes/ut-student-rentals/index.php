@@ -94,7 +94,7 @@ foreach ( $listings as $p ) {
             <?php if ( $d['distance'] ) : ?><li><?php echo utsr_icon( 'walk', 18 ); ?> <?php echo esc_html( $d['distance'] ); ?></li><?php endif; ?>
           </ul>
           <div class="card-foot">
-            <?php $pr = utsr_price( $d['rent'], $d['beds'] ); if ( $pr ) : ?>
+            <?php $pr = utsr_price( $d['rent'], $d['beds'], $d['rent_bed'] ); if ( $pr ) : ?>
               <span class="price"><b><?php echo esc_html( $pr['total'] ); ?></b><small> / month</small><?php if ( $pr['per'] ) : ?><span class="price-per">About <?php echo esc_html( $pr['per'] ); ?> per bedroom &middot; plus utilities</span><?php endif; ?></span>
             <?php else : ?>
               <span class="price price-ask">Ask for pricing</span>

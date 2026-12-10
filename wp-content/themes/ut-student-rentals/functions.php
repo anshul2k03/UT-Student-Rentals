@@ -73,7 +73,8 @@ function utsr_details_cb( $post ) {
     wp_nonce_field( 'utsr_save', 'utsr_nonce' );
     $fields = array(
         'utsr_address'   => array( 'label' => 'Full Address',         'placeholder' => 'e.g. 914 Searles St, Toledo, OH 43607' ),
-        'utsr_rent'      => array( 'label' => 'Monthly Rent',         'placeholder' => 'e.g. $1,500/month' ),
+        'utsr_rent_bed'  => array( 'label' => 'Rent per Bedroom',     'placeholder' => 'e.g. 400 (the site shows 400 × bedrooms as the monthly total)' ),
+        'utsr_rent'      => array( 'label' => 'Monthly Rent (total)', 'placeholder' => 'Only if not using Rent per Bedroom, e.g. 1600' ),
         'utsr_bedrooms'  => array( 'label' => 'Total Bedrooms',       'placeholder' => 'e.g. 4' ),
         'utsr_bathrooms' => array( 'label' => 'Total Bathrooms',      'placeholder' => 'e.g. 2' ),
         'utsr_distance'  => array( 'label' => 'Distance from Campus', 'placeholder' => 'e.g. 2 blocks' ),
@@ -130,7 +131,7 @@ function utsr_save_meta( $post_id ) {
     if ( ! current_user_can( 'edit_post', $post_id ) ) return;
 
     $fields = array(
-        'utsr_address', 'utsr_rent', 'utsr_bedrooms', 'utsr_bathrooms',
+        'utsr_address', 'utsr_rent', 'utsr_rent_bed', 'utsr_bedrooms', 'utsr_bathrooms',
         'utsr_distance', 'utsr_available', 'utsr_amenities', 'utsr_status',
         'utsr_upper_beds', 'utsr_upper_baths', 'utsr_upper_rooms',
         'utsr_lower_beds', 'utsr_lower_baths', 'utsr_lower_rooms',
@@ -242,6 +243,7 @@ function utsr_property_data( $id ) {
         'link'      => get_permalink( $id ),
         'address'   => get_post_meta( $id, 'utsr_address',   true ),
         'rent'      => get_post_meta( $id, 'utsr_rent',      true ),
+        'rent_bed'  => get_post_meta( $id, 'utsr_rent_bed',  true ),
         'beds'      => get_post_meta( $id, 'utsr_bedrooms',  true ),
         'baths'     => get_post_meta( $id, 'utsr_bathrooms', true ),
         'distance'  => get_post_meta( $id, 'utsr_distance',  true ),
@@ -338,15 +340,20 @@ function utsr_available_count() {
 }
 
 /**
- * Group-lease pricing from the Rent field. Enter the monthly total ("1600" or "$1,600/month").
+ * Group-lease pricing. Uses Rent per Bedroom × bedrooms when set, otherwise the Monthly Rent total.
  * Returns array( 'total' => '$1,600', 'per' => '$400' ) or null when no amount is entered.
  * 'per' is only a comparison figure: the group signs one lease for the total.
  */
-function utsr_price( $rent, $beds ) {
-    if ( ! preg_match( '/\d[\d,]*(\.\d+)?/', (string) $rent, $m ) ) return null;
-    $total = (float) str_replace( ',', '', $m[0] );
-    if ( $total <= 0 ) return null;
+function utsr_price( $rent, $beds, $per_bed = '' ) {
+    $num = function ( $v ) { return preg_match( '/\d[\d,]*(\.\d+)?/', (string) $v, $m ) ? (float) str_replace( ',', '', $m[0] ) : 0; };
     $beds = (int) $beds;
+    $per  = $num( $per_bed );
+    if ( $per > 0 && $beds > 0 ) {
+        // Rent per Bedroom entered: the total is per bedroom × bedrooms.
+        return array( 'total' => '$' . number_format( $per * $beds ), 'per' => '$' . number_format( round( $per ) ) );
+    }
+    $total = $num( $rent );
+    if ( $total <= 0 ) return null;
     return array(
         'total' => '$' . number_format( $total ),
         'per'   => $beds > 0 ? '$' . number_format( round( $total / $beds ) ) : '',
