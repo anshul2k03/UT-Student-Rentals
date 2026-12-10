@@ -18,8 +18,8 @@ add_action( 'after_setup_theme', 'utsr_setup' );
 // ── ENQUEUE ───────────────────────────────────────────────
 function utsr_enqueue() {
     wp_enqueue_style( 'google-fonts', 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap', array(), null );
-    wp_enqueue_style( 'utsr-style', get_template_directory_uri() . '/assets/css/main.css', array(), '2.7.2' );
-    wp_enqueue_script( 'utsr-script', get_template_directory_uri() . '/assets/js/main.js', array(), '2.7.2', true );
+    wp_enqueue_style( 'utsr-style', get_template_directory_uri() . '/assets/css/main.css', array(), '2.7.3' );
+    wp_enqueue_script( 'utsr-script', get_template_directory_uri() . '/assets/js/main.js', array(), '2.7.3', true );
 }
 add_action( 'wp_enqueue_scripts', 'utsr_enqueue' );
 
