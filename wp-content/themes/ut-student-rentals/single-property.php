@@ -98,8 +98,8 @@ $shown = $total >= 5 ? 5 : ( $total >= 3 ? 3 : $total );
             <a class="book-apply" href="<?php echo esc_url( add_query_arg( array( 'intent' => 'question' ), home_url( '/' ) ) . '#contact' ); ?>">Ask about similar properties <?php echo utsr_icon( 'arrow', 14 ); ?></a>
           <?php else : ?>
             <?php $pr = utsr_price( $p['rent'], $p['beds'], $p['rent_bed'] ); if ( $pr ) : ?>
-              <p class="book-price"><span class="approx" title="About">&asymp;</span><?php echo esc_html( $pr['per'] ); ?><sup>*</sup><small> / bedroom / month</small></p>
-              <p class="book-price-sub">*Group lease: <b><?php echo esc_html( $pr['total'] ); ?>/month</b> for a group of <?php echo (int) $p['beds']; ?> students renting the whole property. Tenants pay utilities.</p>
+              <p class="book-price"><?php echo esc_html( $pr['total'] ); ?><small> / month</small></p>
+              <p class="book-price-sub">Group lease for <?php echo (int) $p['beds']; ?> students renting the whole property: <b>&asymp;<?php echo esc_html( $pr['per'] ); ?> per student</b> each month. Tenants pay utilities.</p>
             <?php else : ?>
               <p class="book-price book-price-ask">Ask for current pricing</p>
             <?php endif; ?>

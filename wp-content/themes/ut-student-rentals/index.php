@@ -95,7 +95,7 @@ foreach ( $listings as $p ) {
           </ul>
           <div class="card-foot">
             <?php $pr = utsr_price( $d['rent'], $d['beds'], $d['rent_bed'] ); if ( $pr ) : ?>
-              <span class="price"><b><span class="approx" title="About">&asymp;</span><?php echo esc_html( $pr['per'] ); ?><sup>*</sup></b><small> / bedroom</small><span class="price-per">*<?php echo esc_html( $pr['total'] ); ?>/month for a group of <?php echo (int) $d['beds']; ?> students &middot; plus utilities</span></span>
+              <span class="price"><b><?php echo esc_html( $pr['total'] ); ?></b><small> / month</small><span class="price-per">&asymp;<?php echo esc_html( $pr['per'] ); ?> per student (group of <?php echo (int) $d['beds']; ?>) &middot; plus utilities</span></span>
             <?php else : ?>
               <span class="price price-ask">Ask for pricing</span>
             <?php endif; ?>
