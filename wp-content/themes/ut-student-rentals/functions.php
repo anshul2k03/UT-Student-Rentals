@@ -354,9 +354,11 @@ function utsr_price( $rent, $beds, $per_bed = '' ) {
     }
     $total = $num( $rent );
     if ( $total <= 0 ) return null;
+    // No bedroom count: nothing to divide by, so show the total only.
+    if ( $beds <= 0 ) return null;
     return array(
         'total' => '$' . number_format( $total ),
-        'per'   => $beds > 0 ? '$' . number_format( round( $total / $beds ) ) : '',
+        'per'   => '$' . number_format( round( $total / $beds ) ),
     );
 }
 
